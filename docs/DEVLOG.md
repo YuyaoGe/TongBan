@@ -98,3 +98,14 @@
 - 验证：两套类型检查 0 错误；空数据启动 → 30 张头像全部加载；点小安 → 顶部卡片出现，模型检索档案与课程库，回复里带观察要点/安全提示/来源。
 - 提交：`tongban@f7c7f43`；项目根目录新建独立仓库 `dab52d2`（docs/data/scripts，忽略 tongban/）。
 - 遗留：三张替换用的图片是网络图片，正式演示若要对外发布需确认素材授权；课程卡片目前只覆盖 6–36 月龄，3–6 岁段缺资源。
+
+## 2026-11-19（续）打包与安装
+- 打包配置：新增 `tongban/electron-builder.tongban.yml`（继承主配置，`publish: null`、`npmRebuild: false`，extraResources 增加 `../data/kb → Resources/kb`），新增精简钩子 `scripts/packaging/tongban-pack.js`：只按目标平台过滤原生包并重编 better-sqlite3，跳过 Cherry 的 Swift 语音 helper、划词面板、mise/bun/uv 下载。
+- 版本：`0.1.0`；需在 `resources/cherry-studio/release-history.json` 里补一条同版本说明，否则构建脚本的版本校验会拦下。
+- 安装包体积：`--dir` 时如不清理 `dist/`，会把上一轮的 dmg/exe 打进新包的 asar（体积翻倍到 1.8G）；已在钩子里加 `!dist/**`。
+- 产物：`童伴-0.1.0-arm64.dmg`（473M）、`童伴-0.1.0-x64-setup.exe`、`童伴-0.1.0-x64-portable.exe`（各约 1.0G）。
+- macOS 安装：复制到 `/Applications` 后需 `codesign --force --deep --sign -`（未签名），否则 Gatekeeper 报“code has no resources”。已安装并在 `/Applications/童伴.app` 运行。
+- 应用名：`app.setName('童伴')`，用户数据目录 `~/Library/Application Support/童伴`，`tongban.config.json` 放百炼 Key。
+- 界面调整：左侧列表头按钮由“新增育儿助手”改为“新任务”；启动时清理非内置的多余智能体。
+- 代码已推送到 https://github.com/YuyaoGe/TongBan （main），Release v0.1.0 上传 dmg 与 Windows 安装包。
+- 未做：Linux 包（用户明确不需要）；Windows 安装包未签名；体积仍偏大（1.2G 未压缩），后续可剔除未用的重型依赖。
