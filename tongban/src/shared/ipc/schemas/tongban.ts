@@ -56,7 +56,100 @@ export const TongbanChildConversationSchema = z.object({
 })
 export type TongbanChildConversation = z.infer<typeof TongbanChildConversationSchema>
 
+const DomainItemSchema = z.object({
+  aspect: z.string(),
+  observation: z.string(),
+  status: z.string().optional(),
+  support: z.string().optional()
+})
+
+/** 老师新增的孩子（字段与内置的 30 名孩子一致，另加出生日期、头像 data URL 等） */
+export const TongbanCustomChildSchema = z.object({
+  id: z.string(),
+  no: z.string(),
+  name: z.string(),
+  custom: z.literal(true),
+  birthDate: z.string(),
+  ageMonths: z.number(),
+  ageDays: z.number(),
+  ageText: z.string(),
+  baselineDate: z.string(),
+  setting: z.string(),
+  className: z.string(),
+  languageEnv: z.string(),
+  interests: z.array(z.string()),
+  goals: z.array(z.string()),
+  communication: z.string(),
+  support: z.string(),
+  engagement: z.string(),
+  allergy: z.string(),
+  restrictions: z.string(),
+  otherCare: z.string(),
+  latestStatus: z.string(),
+  latestStatusAt: z.string(),
+  domains: z.record(z.string(), z.array(DomainItemSchema)),
+  notes: z.array(z.object({ date: z.string(), type: z.string(), text: z.string() })),
+  avatarDataUrl: z.string().nullable(),
+  avatar: z.null(),
+  rawText: z.string(),
+  createdAt: z.string(),
+  updatedAt: z.string()
+})
+export type TongbanCustomChild = z.infer<typeof TongbanCustomChildSchema>
+
+export const TongbanCustomChildInputSchema = z.object({
+  /** 有 id 表示编辑 */
+  id: z.string().optional(),
+  name: z.string().max(20),
+  birthDate: z.string(),
+  setting: z.string().max(20),
+  className: z.string().max(30).optional(),
+  languageEnv: z.string().max(60),
+  interests: z.array(z.string().max(30)).max(12),
+  goals: z.array(z.string().max(120)).max(8),
+  communication: z.string().max(300),
+  support: z.string().max(300),
+  engagement: z.string().max(300),
+  allergy: z.string().max(200),
+  restrictions: z.string().max(300),
+  otherCare: z.string().max(300),
+  latestStatus: z.string().max(300),
+  domains: z.record(
+    z.string(),
+    z.array(
+      z.object({
+        aspect: z.string().max(20),
+        observation: z.string().max(300),
+        status: z.string().max(30).optional(),
+        support: z.string().max(200).optional()
+      })
+    )
+  ),
+  /** 可选：本次附带一条观察摘录 */
+  note: z.string().max(500).optional(),
+  noteType: z.string().max(20).optional(),
+  /** 256px JPEG data URL；不传表示沿用原头像 */
+  avatarDataUrl: z.string().max(2 * 1024 * 1024).nullable().optional()
+})
+export type TongbanCustomChildInput = z.infer<typeof TongbanCustomChildInputSchema>
+
 export const tongbanRequestSchemas = {
+  'tongban.child.custom_list': defineRoute({
+    input: z.object({}).optional(),
+    output: z.array(TongbanCustomChildSchema)
+  }),
+  'tongban.child.save': defineRoute({
+    input: z.object({
+      child: TongbanCustomChildInputSchema,
+      /** 内置孩子的 id/名字（用于编号与重名检查） */
+      builtin: z.array(z.object({ id: z.string(), name: z.string() })).max(500)
+    }),
+    output: TongbanCustomChildSchema
+  }),
+  'tongban.child.delete': defineRoute({
+    input: z.object({ childId: z.string().min(1) }),
+    output: z.void()
+  }),
   /** 提到某个孩子的历史对话（资料页“咨询记录”） */
   'tongban.child.conversations': defineRoute({
     input: z.object({ childId: z.string().min(1), childName: z.string().min(1) }),

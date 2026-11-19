@@ -2,13 +2,14 @@ import { useChatBottomOverlayInset } from '@renderer/components/chat/layout/Chat
 import tongbanLogo from '@renderer/assets/images/tongban-logo.svg'
 import { TONGBAN_WELCOME } from '@shared/tongban/agent'
 import { openRoute } from '@renderer/services/mainWindowNavigation'
-import { Baby, ClipboardPen, FolderHeart, NotebookPen, Send, Sprout, X } from 'lucide-react'
+import { Baby, ClipboardPen, FolderHeart, NotebookPen, Send, Sprout, UserPlus, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { ChildProfileCard } from './ChildFocusBar'
 import { ChildFilterBar, ChildGrid, useChildFilter } from './ChildPicker'
 import { currentAge, findChild, type TongbanChild } from './children'
 import { markWelcomeMounted, onAskChild, takePendingChild } from './pendingChild'
+import { ChildFormDialog } from './ChildFormDialog'
 import { FeedbackDialog } from './FeedbackDialog'
 import type { TongbanSend } from './sendToAgent'
 
@@ -47,6 +48,7 @@ export function TongbanWelcome({ send }: TongbanWelcomeProps) {
   const [selected, setSelected] = useState<TongbanChild | null>(null)
   const [need, setNeed] = useState('')
   const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const [createOpen, setCreateOpen] = useState(false)
 
   // 从幼儿资料页点“就 TA 提问”过来时，自动选中该孩子
   useEffect(() => {
@@ -83,7 +85,19 @@ export function TongbanWelcome({ send }: TongbanWelcomeProps) {
         </div>
 
         <section className="tb-panel flex flex-col gap-2.5 text-left">
-          <ChildFilterBar {...filter} />
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
+              <ChildFilterBar {...filter} />
+            </div>
+            <button
+              type="button"
+              className="tb-chip-btn shrink-0"
+              data-testid="tongban-welcome-add-child"
+              onClick={() => setCreateOpen(true)}>
+              <UserPlus size={12} className="mr-1" />
+              新增孩子
+            </button>
+          </div>
           <ChildGrid
             children={filter.children}
             selectedId={selected?.id}
@@ -175,6 +189,14 @@ export function TongbanWelcome({ send }: TongbanWelcomeProps) {
         )}
       </div>
 
+      <ChildFormDialog
+        open={createOpen}
+        onOpenChange={setCreateOpen}
+        onSaved={(child) => {
+          const found = findChild(child.id)
+          if (found) setSelected(found)
+        }}
+      />
       <FeedbackDialog
         open={feedbackOpen}
         child={selected}

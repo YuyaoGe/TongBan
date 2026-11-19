@@ -3,7 +3,7 @@ import { openRoute } from '@renderer/services/mainWindowNavigation'
 import { AlertTriangle, ClipboardPen, FolderHeart, Sparkles, Target } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
-import { childAvatarUrl, currentAge, findChildrenInText, type TongbanChild } from './children'
+import { childAvatarUrl, currentAge, findChildrenInText, type TongbanChild, useTongbanChildren } from './children'
 import { FeedbackDialog } from './FeedbackDialog'
 import type { TongbanSend } from './sendToAgent'
 
@@ -15,6 +15,7 @@ function messageText(message: CherryUIMessage): string {
 
 /** 本次会话正在咨询的孩子：优先取老师最近一条提到孩子的消息；老师没点名时退回助手回复里提到的孩子。 */
 export function useFocusedChildren(messages: readonly CherryUIMessage[]): TongbanChild[] {
+  const { version } = useTongbanChildren()
   return useMemo(() => {
     const users = messages.filter((m) => m.role === 'user')
     for (let i = users.length - 1; i >= 0; i--) {
@@ -27,7 +28,8 @@ export function useFocusedChildren(messages: readonly CherryUIMessage[]): Tongba
       if (found.length) return found.slice(0, 6)
     }
     return []
-  }, [messages])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, version])
 }
 
 export function ChildAvatar({ child, size = 40, ring = false }: { child: TongbanChild; size?: number; ring?: boolean }) {

@@ -3,12 +3,13 @@ import { openRoute } from '@renderer/services/mainWindowNavigation'
 import { toast } from '@renderer/services/toast'
 import type { TongbanChildConversation, TongbanFeedbackRecord } from '@shared/ipc/schemas/tongban'
 import { TONGBAN_AGENT_ID } from '@shared/tongban/agent'
-import { ClipboardPen, FolderHeart, MessageCircleHeart, MessagesSquare, Play, ShieldAlert, Trash2 } from 'lucide-react'
+import { ClipboardPen, FolderHeart, MessageCircleHeart, MessagesSquare, Pencil, Play, ShieldAlert, Trash2, UserPlus } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { ChildAvatar } from '@renderer/components/tongban/ChildFocusBar'
 import { ChildFilterBar, useChildFilter } from '@renderer/components/tongban/ChildPicker'
-import { currentAge, findChild, TONGBAN_CHILDREN, type TongbanChild } from '@renderer/components/tongban/children'
+import { currentAge, findChild, refreshCustomChildren, TONGBAN_CHILDREN, type TongbanChild, useTongbanChildren } from '@renderer/components/tongban/children'
+import { ChildFormDialog } from '@renderer/components/tongban/ChildFormDialog'
 import { coursesForAge, type TongbanCourse } from '@renderer/components/tongban/courses'
 import { askAboutChild } from '@renderer/components/tongban/pendingChild'
 import { FeedbackDialog } from '@renderer/components/tongban/FeedbackDialog'
@@ -144,8 +145,9 @@ function CourseCard({ course }: { course: TongbanCourse }) {
   )
 }
 
-function ChildDetail({ child }: { child: TongbanChild }) {
+function ChildDetail({ child, onDeleted }: { child: TongbanChild; onDeleted: () => void }) {
   const [tab, setTab] = useState<DetailTab>('overview')
+  const [editOpen, setEditOpen] = useState(false)
   const [records, setRecords] = useState<TongbanFeedbackRecord[]>([])
   const [conversations, setConversations] = useState<TongbanChildConversation[]>([])
   const [feedbackOpen, setFeedbackOpen] = useState(false)
@@ -167,6 +169,18 @@ function ChildDetail({ child }: { child: TongbanChild }) {
     if (!window.confirm(`删除 ${formatTime(record.createdAt)} 的这条反馈？照片和视频也会一起删除。`)) return
     await ipcApi.request('tongban.feedback.delete', { childId: child.id, recordId: record.id })
     reload()
+  }
+
+  const removeChild = async () => {
+    if (!window.confirm(`删除 ${child.name} 的资料？资料页和“幼儿档案”里的内容会一起删除（已记录的活动反馈保留在本机）。`)) return
+    try {
+      await ipcApi.request('tongban.child.delete', { childId: child.id })
+      await refreshCustomChildren()
+      toast.success(`已删除 ${child.name}`)
+      onDeleted()
+    } catch (error) {
+      toast.error((error as Error).message)
+    }
   }
 
   const domains = DOMAIN_ORDER.filter((d) => child.domains?.[d]?.length)
@@ -226,6 +240,22 @@ function ChildDetail({ child }: { child: TongbanChild }) {
             <ClipboardPen size={12} className="mr-1" />
             记录反馈
           </button>
+          {child.custom && (
+            <div className="flex gap-1">
+              <button type="button" className="tb-chip-btn flex-1" data-testid="tongban-detail-edit" onClick={() => setEditOpen(true)}>
+                <Pencil size={12} className="mr-1" />
+                编辑
+              </button>
+              <button
+                type="button"
+                className="tb-chip-btn"
+                aria-label="删除这个孩子"
+                data-testid="tongban-detail-delete"
+                onClick={() => void removeChild()}>
+                <Trash2 size={12} />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -401,7 +431,7 @@ function ChildDetail({ child }: { child: TongbanChild }) {
           </section>
           <section className="tb-panel">
             <details>
-              <summary className="cursor-pointer font-medium text-foreground text-sm">原始画像资料（资料.txt）</summary>
+              <summary className="cursor-pointer font-medium text-foreground text-sm">{child.custom ? '完整画像资料（按画像格式生成，与幼儿档案一致）' : '原始画像资料（资料.txt）'}</summary>
               <pre className="mt-2 max-h-[50vh] overflow-auto whitespace-pre-wrap rounded-lg bg-muted/60 p-3 font-sans text-xs leading-5">
                 {child.rawText}
               </pre>
@@ -411,6 +441,7 @@ function ChildDetail({ child }: { child: TongbanChild }) {
       )}
 
       <FeedbackDialog open={feedbackOpen} child={child} onOpenChange={setFeedbackOpen} onSaved={reload} />
+      {child.custom && <ChildFormDialog open={editOpen} child={child} onOpenChange={setEditOpen} />}
     </div>
   )
 }
@@ -418,7 +449,10 @@ function ChildDetail({ child }: { child: TongbanChild }) {
 /** 童伴“幼儿档案”页：左侧头像列表（搜索/筛选），右侧是选中孩子的资料页（概览/成长观察/活动反馈/咨询记录/相关资料）。 */
 export default function ChildrenPage({ childId, onChildChange }: { childId?: string; onChildChange: (id?: string) => void }) {
   const filter = useChildFilter()
-  const selected = useMemo(() => findChild(childId) ?? TONGBAN_CHILDREN[0], [childId])
+  const { version } = useTongbanChildren()
+  const [createOpen, setCreateOpen] = useState(false)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const selected = useMemo(() => findChild(childId) ?? TONGBAN_CHILDREN[0], [childId, version])
   const [counts, setCounts] = useState<Record<string, number>>({})
 
   useEffect(() => {
@@ -439,6 +473,14 @@ export default function ChildrenPage({ childId, onChildChange }: { childId?: str
           <FolderHeart size={16} className="text-primary" />
           幼儿档案
           <span className="text-muted-foreground text-xs">共 {TONGBAN_CHILDREN.length} 人</span>
+          <button
+            type="button"
+            className="tb-chip-btn tb-chip-btn--accent ml-auto"
+            data-testid="tongban-add-child"
+            onClick={() => setCreateOpen(true)}>
+            <UserPlus size={12} className="mr-1" />
+            新增孩子
+          </button>
         </div>
         <ChildFilterBar {...filter} />
         <div className="min-h-0 flex-1 overflow-y-auto">
@@ -457,6 +499,7 @@ export default function ChildrenPage({ childId, onChildChange }: { childId?: str
                       {child.no} · {child.interests.join('、')}
                     </span>
                   </span>
+                  {child.custom ? <span className="rounded-full bg-primary/12 px-1.5 text-[11px] text-primary">新增</span> : null}
                   {counts[child.id] ? <span className="tb-chip text-[11px]">{counts[child.id]} 条反馈</span> : null}
                 </button>
               </li>
@@ -466,8 +509,9 @@ export default function ChildrenPage({ childId, onChildChange }: { childId?: str
         </div>
       </aside>
       <main className="min-w-0 flex-1 overflow-y-auto p-5">
-        <div className="mx-auto max-w-3xl">{selected && <ChildDetail key={selected.id} child={selected} />}</div>
+        <div className="mx-auto max-w-3xl">{selected && <ChildDetail key={selected.id} child={selected} onDeleted={() => onChildChange(undefined)} />}</div>
       </main>
+      <ChildFormDialog open={createOpen} onOpenChange={setCreateOpen} onSaved={(child) => onChildChange(child.id)} />
     </div>
   )
 }

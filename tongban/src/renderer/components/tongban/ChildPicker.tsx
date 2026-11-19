@@ -2,7 +2,7 @@ import { Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { ChildAvatar } from './ChildFocusBar'
-import { ageBandLabel, currentAge, TONGBAN_CHILDREN, type TongbanChild } from './children'
+import { ageBandLabel, currentAge, TONGBAN_CHILDREN, type TongbanChild, useTongbanChildren } from './children'
 
 export const AGE_BANDS = ['全部', '0–1 岁', '1–2 岁', '2–3 岁', '3–6 岁'] as const
 export type AgeBand = (typeof AGE_BANDS)[number]
@@ -11,6 +11,7 @@ export type AgeBand = (typeof AGE_BANDS)[number]
 export function useChildFilter() {
   const [query, setQuery] = useState('')
   const [band, setBand] = useState<AgeBand>('全部')
+  const { version } = useTongbanChildren()
   const counts = useMemo(() => {
     const map = new Map<string, number>()
     for (const child of TONGBAN_CHILDREN) {
@@ -18,7 +19,7 @@ export function useChildFilter() {
       map.set(b, (map.get(b) ?? 0) + 1)
     }
     return map
-  }, [])
+  }, [version])
   const children = useMemo(() => {
     const q = query.trim().toLowerCase()
     return TONGBAN_CHILDREN.filter((child) => {
@@ -26,7 +27,7 @@ export function useChildFilter() {
       if (!q) return true
       return [child.name, child.id, child.no, child.setting, ...child.interests].some((v) => v.toLowerCase().includes(q))
     })
-  }, [band, query])
+  }, [band, query, version])
   return { query, setQuery, band, setBand, counts, children }
 }
 

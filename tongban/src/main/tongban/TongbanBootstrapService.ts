@@ -10,6 +10,7 @@ import { agentService } from '@main/data/services/AgentService'
 import { agentSessionService } from '@main/data/services/AgentSessionService'
 import { assistantDataService } from '@main/data/services/AssistantService'
 import { knowledgeBaseService } from '@main/data/services/KnowledgeBaseService'
+import { reindexCustomChildren } from '@main/tongban/childStore'
 import { modelService } from '@main/data/services/ModelService'
 import { providerRegistryService } from '@main/data/services/ProviderRegistryService'
 import { providerService } from '@main/data/services/ProviderService'
@@ -140,6 +141,8 @@ export class TongbanBootstrapService extends BaseService {
         })
         base = created as never
         await this.seedBase(created.id, spec, seedDir, '已创建知识库并导入种子数据')
+        // 填写 Key 之前老师新增的孩子，知识库建好后补写进去
+        if (spec.seedSubdir === 'children') void reindexCustomChildren()
       } else if ((base as { itemCount?: number }).itemCount === 0) {
         // 之前创建过但没导进数据（例如开发期还没准备种子目录），这里补导一次
         await this.seedBase((base as { id: string }).id, spec, seedDir, '知识库为空，补导种子数据')

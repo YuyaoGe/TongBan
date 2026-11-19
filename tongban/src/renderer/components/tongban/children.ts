@@ -4,6 +4,9 @@
  * 完整档案在“幼儿档案”知识库里，由智能体检索；这里只放界面展示需要的字段。
  */
 import rawChildren from '@renderer/assets/children/children.json'
+import { ipcApi } from '@renderer/ipc'
+import type { TongbanCustomChild } from '@shared/ipc/schemas/tongban'
+import { useSyncExternalStore } from 'react'
 
 export interface TongbanChild {
   id: string
@@ -32,6 +35,13 @@ export interface TongbanChild {
   /** 交付的原始资料.txt 全文 */
   rawText: string
   avatar: string | null
+  /** 老师在童伴里新增的孩子 */
+  custom?: boolean
+  birthDate?: string
+  className?: string
+  avatarDataUrl?: string | null
+  createdAt?: string
+  updatedAt?: string
 }
 
 export function findChild(id: string | undefined | null): TongbanChild | undefined {
@@ -44,9 +54,46 @@ const avatarUrls = import.meta.glob('../../assets/children/avatars/*.jpg', {
   import: 'default'
 }) as Record<string, string>
 
-export const TONGBAN_CHILDREN: readonly TongbanChild[] = rawChildren as TongbanChild[]
+/** 交付数据里的 30 名孩子（只读） */
+export const BUILTIN_CHILDREN: readonly TongbanChild[] = rawChildren as TongbanChild[]
+
+/**
+ * 全部孩子 = 内置 + 老师新增。保持同一个数组引用、原地更新，
+ * 组件用 useTongbanChildren() 订阅变化重新渲染。
+ */
+export const TONGBAN_CHILDREN: TongbanChild[] = [...BUILTIN_CHILDREN]
+let version = 0
+const listeners = new Set<() => void>()
+
+function setCustomChildren(list: TongbanCustomChild[]): void {
+  TONGBAN_CHILDREN.splice(0, TONGBAN_CHILDREN.length, ...BUILTIN_CHILDREN, ...(list as unknown as TongbanChild[]))
+  version++
+  listeners.forEach((fn) => fn())
+}
+
+export async function refreshCustomChildren(): Promise<void> {
+  try {
+    setCustomChildren(await ipcApi.request('tongban.child.custom_list', {}))
+  } catch {
+    // 主进程还没就绪时忽略，下次刷新再取
+  }
+}
+void refreshCustomChildren()
+
+/** 订阅孩子列表变化；返回的 version 可以放进 useMemo 依赖。 */
+export function useTongbanChildren(): { children: readonly TongbanChild[]; version: number } {
+  const v = useSyncExternalStore(
+    (fn) => {
+      listeners.add(fn)
+      return () => listeners.delete(fn)
+    },
+    () => version
+  )
+  return { children: TONGBAN_CHILDREN, version: v }
+}
 
 export function childAvatarUrl(child: TongbanChild): string | undefined {
+  if (child.avatarDataUrl) return child.avatarDataUrl
   if (!child.avatar) return undefined
   return avatarUrls[`../../assets/children/avatars/${child.avatar}`]
 }
@@ -55,6 +102,17 @@ const DAY = 24 * 3600 * 1000
 
 /** 以年龄基准日的月龄为起点，推算到今天的年龄。 */
 export function currentAge(child: TongbanChild, today = new Date()): { months: number; text: string } {
+  if (child.birthDate) {
+    // 新增的孩子有出生日期，直接按出生日期算
+    const birth = new Date(`${child.birthDate}T00:00:00`)
+    let m = (today.getFullYear() - birth.getFullYear()) * 12 + (today.getMonth() - birth.getMonth())
+    if (today.getDate() < birth.getDate()) m -= 1
+    m = Math.max(0, m)
+    if (m < 1) return { months: 0, text: `${Math.max(0, Math.floor((today.getTime() - birth.getTime()) / DAY))} 天` }
+    const y = Math.floor(m / 12)
+    const r = m % 12
+    return { months: m, text: y > 0 ? `${m} 个月（${y}岁${r ? `${r}个月` : ''}）` : `${m}个月` }
+  }
   const base = new Date(`${child.baselineDate}T00:00:00+08:00`)
   const elapsedDays = Number.isNaN(base.getTime()) ? 0 : Math.max(0, Math.floor((today.getTime() - base.getTime()) / DAY))
   const baseDays = (child.ageMonths ?? 0) * 30.44 + (child.ageDays ?? 0)
