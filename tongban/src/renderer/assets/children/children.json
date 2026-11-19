@@ -1,0 +1,602 @@
+[
+  {
+    "id": "child_001",
+    "no": "001",
+    "name": "小芽",
+    "ageMonths": 0,
+    "ageDays": 20,
+    "ageText": "0个月（20日龄）",
+    "baselineDate": "2026-11-05",
+    "setting": "家庭照护",
+    "interests": [
+      "照护者轻声说话",
+      "近距离面部交流"
+    ],
+    "goals": [
+      "观察清醒时对轻声回应的反应"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "刚完成日常照护，清醒片刻后出现困倦信号",
+    "avatar": "child_001.jpg"
+  },
+  {
+    "id": "child_002",
+    "no": "002",
+    "name": "小沐",
+    "ageMonths": 3,
+    "ageDays": null,
+    "ageText": "3个月（0岁3个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "家庭照护",
+    "interests": [
+      "照护者模仿发声",
+      "看面部"
+    ],
+    "goals": [
+      "支持照护者进行来回发声交流"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "清醒平静，愿意看向熟悉成人",
+    "avatar": "child_002.jpg"
+  },
+  {
+    "id": "child_003",
+    "no": "003",
+    "name": "小满",
+    "ageMonths": 5,
+    "ageDays": null,
+    "ageText": "5个月（0岁5个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "家庭照护",
+    "interests": [
+      "布书图案",
+      "伸手碰软玩具"
+    ],
+    "goals": [
+      "观察主动伸手与成人回应的联系"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "对布书有兴趣，响声后需要短暂停顿",
+    "avatar": "child_003.jpg"
+  },
+  {
+    "id": "child_004",
+    "no": "004",
+    "name": "小禾",
+    "ageMonths": 6,
+    "ageDays": null,
+    "ageText": "6个月（0岁6个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "家庭亲子活动",
+    "interests": [
+      "布书",
+      "柔和儿歌"
+    ],
+    "goals": [
+      "围绕布书建立短暂轮流交流"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "午睡后清醒，愿意看布书",
+    "avatar": "child_004.jpg"
+  },
+  {
+    "id": "child_005",
+    "no": "005",
+    "name": "小舟",
+    "ageMonths": 8,
+    "ageDays": null,
+    "ageText": "8个月（0岁8个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "家庭亲子活动",
+    "interests": [
+      "敲击大件玩具",
+      "爬行取物"
+    ],
+    "goals": [
+      "在熟悉陪伴下增加主动探索机会"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "新教师在场，先看熟悉照护者再取玩具",
+    "avatar": "child_005.jpg"
+  },
+  {
+    "id": "child_006",
+    "no": "006",
+    "name": "小麦",
+    "ageMonths": 9,
+    "ageDays": null,
+    "ageText": "9个月（0岁9个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "家庭亲子活动",
+    "interests": [
+      "躲猫猫",
+      "容器装取"
+    ],
+    "goals": [
+      "丰富手势与动作的往返交流"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "情绪愉快，愿意继续躲猫猫",
+    "avatar": "child_006.jpg"
+  },
+  {
+    "id": "child_007",
+    "no": "007",
+    "name": "小溪",
+    "ageMonths": 11,
+    "ageDays": null,
+    "ageText": "11个月（0岁11个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "家庭亲子活动",
+    "interests": [
+      "推大球",
+      "装取积木"
+    ],
+    "goals": [
+      "建立简单轮流游戏与取放经验"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "对大球有兴趣，周围拥挤时停止活动",
+    "avatar": "child_007.jpg"
+  },
+  {
+    "id": "child_008",
+    "no": "008",
+    "name": "小橙",
+    "ageMonths": 12,
+    "ageDays": null,
+    "ageText": "12个月（1岁0个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "容器游戏",
+      "看动物图卡"
+    ],
+    "goals": [
+      "支持用手势和发声表达选择"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "熟悉环境中愿意主动取物",
+    "avatar": "child_008.jpg"
+  },
+  {
+    "id": "child_009",
+    "no": "009",
+    "name": "小鹿",
+    "ageMonths": 14,
+    "ageDays": null,
+    "ageText": "14个月（1岁2个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "推车",
+      "看车类图书"
+    ],
+    "goals": [
+      "在熟悉材料中观察单步指令理解"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "集体活动较吵，倾向跟随熟悉教师",
+    "avatar": "child_009.jpg"
+  },
+  {
+    "id": "child_010",
+    "no": "010",
+    "name": "小团",
+    "ageMonths": 15,
+    "ageDays": null,
+    "ageText": "15个月（1岁3个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "儿歌动作",
+      "软垫探索"
+    ],
+    "goals": [
+      "用熟悉儿歌连接新材料探索"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "对儿歌有反应，暂时不愿摸陌生材料",
+    "avatar": "child_010.jpg"
+  },
+  {
+    "id": "child_011",
+    "no": "011",
+    "name": "小雨",
+    "ageMonths": 17,
+    "ageDays": null,
+    "ageText": "17个月（1岁5个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "画线",
+      "翻厚页书"
+    ],
+    "goals": [
+      "支持自主选择和分享操作结果"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "愿意画线，对抢走材料有不满表达",
+    "avatar": "child_011.jpg"
+  },
+  {
+    "id": "child_012",
+    "no": "012",
+    "name": "小言",
+    "ageMonths": 18,
+    "ageDays": null,
+    "ageText": "18个月（1岁6个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "大球",
+      "装取盒"
+    ],
+    "goals": [
+      "在轮流推球中支持表达需要"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "刚入园有些不安，熟悉教师陪伴后愿意玩球",
+    "avatar": "child_012.jpg"
+  },
+  {
+    "id": "child_013",
+    "no": "013",
+    "name": "小墨",
+    "ageMonths": 20,
+    "ageDays": null,
+    "ageText": "20个月（1岁8个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "图书",
+      "玩具动物"
+    ],
+    "goals": [
+      "支持与同伴共享材料时的沟通"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "愿意看书，暂时不愿把书交给同伴",
+    "avatar": "child_013.jpg"
+  },
+  {
+    "id": "child_014",
+    "no": "014",
+    "name": "小森",
+    "ageMonths": 21,
+    "ageDays": null,
+    "ageText": "21个月（1岁9个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "积木",
+      "搬运游戏"
+    ],
+    "goals": [
+      "在共同搬运中练习请求和等待"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "活动意愿较高，等待时容易离开",
+    "avatar": "child_014.jpg"
+  },
+  {
+    "id": "child_015",
+    "no": "015",
+    "name": "小星",
+    "ageMonths": 23,
+    "ageDays": null,
+    "ageText": "23个月（1岁11个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "儿歌",
+      "动物模仿"
+    ],
+    "goals": [
+      "支持由模仿动作转为自主选择动作"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "熟悉歌曲下愿意参与，陌生提问时安静",
+    "avatar": "child_015.jpg"
+  },
+  {
+    "id": "child_016",
+    "no": "016",
+    "name": "小安",
+    "ageMonths": 24,
+    "ageDays": null,
+    "ageText": "24个月（2岁0个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "大球",
+      "户外路线"
+    ],
+    "goals": [
+      "支持轮流与简单表达"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "想去户外，室内等待时来回走动",
+    "avatar": "child_016.jpg"
+  },
+  {
+    "id": "child_017",
+    "no": "017",
+    "name": "小宁",
+    "ageMonths": 26,
+    "ageDays": null,
+    "ageText": "26个月（2岁2个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "绘本",
+      "装扮游戏"
+    ],
+    "goals": [
+      "支持在小组中表达已有想法"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "先坐在阅读角观察，愿意与熟悉成人交流",
+    "avatar": "child_017.jpg"
+  },
+  {
+    "id": "child_018",
+    "no": "018",
+    "name": "小可",
+    "ageMonths": 28,
+    "ageDays": null,
+    "ageText": "28个月（2岁4个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "轨道",
+      "拼装大块材料"
+    ],
+    "goals": [
+      "支持协商和分步完成"
+    ],
+    "allergy": "模拟照护者报告乳胶过敏；避开乳胶手套、乳胶气球及不明乳胶材料。",
+    "latestStatus": "专注搭轨道，不愿立即转换活动",
+    "avatar": "child_018.jpg"
+  },
+  {
+    "id": "child_019",
+    "no": "019",
+    "name": "小乐",
+    "ageMonths": 29,
+    "ageDays": null,
+    "ageText": "29个月（2岁5个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "儿歌",
+      "角色扮演"
+    ],
+    "goals": [
+      "支持同伴间的往返交流"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "愿意主动找同伴，邀请未获回应后有些失落",
+    "avatar": "child_019.jpg"
+  },
+  {
+    "id": "child_020",
+    "no": "020",
+    "name": "小青",
+    "ageMonths": 30,
+    "ageDays": null,
+    "ageText": "30个月（2岁6个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "球类",
+      "路线挑战"
+    ],
+    "goals": [
+      "减少身体引导，支持看标记轮流"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "期待路线游戏，等待时需要知道何时轮到自己",
+    "avatar": "child_020.jpg"
+  },
+  {
+    "id": "child_021",
+    "no": "021",
+    "name": "小岚",
+    "ageMonths": 32,
+    "ageDays": null,
+    "ageText": "32个月（2岁8个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "自然材料观察",
+      "绘画"
+    ],
+    "goals": [
+      "在材料分享中表达边界和请求"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "想继续画画，对收走作品表示不愿意",
+    "avatar": "child_021.jpg"
+  },
+  {
+    "id": "child_022",
+    "no": "022",
+    "name": "小果",
+    "ageMonths": 34,
+    "ageDays": null,
+    "ageText": "34个月（2岁10个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "讲故事",
+      "建构"
+    ],
+    "goals": [
+      "支持冲突时轮流说出自己的想法"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "想继续建房屋，暂不愿在大组讲故事",
+    "avatar": "child_022.jpg"
+  },
+  {
+    "id": "child_023",
+    "no": "023",
+    "name": "小夏",
+    "ageMonths": 35,
+    "ageDays": null,
+    "ageText": "35个月（2岁11个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "大球",
+      "模仿路线"
+    ],
+    "goals": [
+      "在转换前沟通下一步并支持自主加入"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "刚听到哨声，愿意先在安静处看同伴玩",
+    "avatar": "child_023.jpg"
+  },
+  {
+    "id": "child_024",
+    "no": "024",
+    "name": "小悠",
+    "ageMonths": 36,
+    "ageDays": null,
+    "ageText": "36个月（3岁0个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "托育活动",
+    "interests": [
+      "绘本",
+      "音乐节奏"
+    ],
+    "goals": [
+      "从教师邀请逐步过渡到主动发言"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "愿意阅读，集体分享时先等待邀请",
+    "avatar": "child_024.jpg"
+  },
+  {
+    "id": "child_025",
+    "no": "025",
+    "name": "小朵",
+    "ageMonths": 42,
+    "ageDays": null,
+    "ageText": "42个月（3岁6个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "幼儿园活动",
+    "interests": [
+      "涂画",
+      "自然观察"
+    ],
+    "goals": [
+      "支持材料不足时的协商"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "想保留自己的叶片，愿意再找一片分享",
+    "avatar": "child_025.jpg"
+  },
+  {
+    "id": "child_026",
+    "no": "026",
+    "name": "小川",
+    "ageMonths": 48,
+    "ageDays": null,
+    "ageText": "48个月（4岁0个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "幼儿园活动",
+    "interests": [
+      "建构",
+      "车辆故事"
+    ],
+    "goals": [
+      "支持共同计划及倾听不同意见"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "对搭桥很投入，暂不想收纳",
+    "avatar": "child_026.jpg"
+  },
+  {
+    "id": "child_027",
+    "no": "027",
+    "name": "小晴",
+    "ageMonths": 54,
+    "ageDays": null,
+    "ageText": "54个月（4岁6个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "幼儿园活动",
+    "interests": [
+      "角色游戏",
+      "故事编演"
+    ],
+    "goals": [
+      "支持从小组交流迁移到自愿展示"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "愿意与熟悉伙伴排练，尚未决定是否展示",
+    "avatar": "child_027.jpg"
+  },
+  {
+    "id": "child_028",
+    "no": "028",
+    "name": "小柏",
+    "ageMonths": 60,
+    "ageDays": null,
+    "ageText": "60个月（5岁0个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "幼儿园活动",
+    "interests": [
+      "结构搭建",
+      "路线设计"
+    ],
+    "goals": [
+      "支持协商后修改方案并保留历史记录"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "想继续改进桥梁，需要知道可用时间",
+    "avatar": "child_028.jpg"
+  },
+  {
+    "id": "child_029",
+    "no": "029",
+    "name": "小棠",
+    "ageMonths": 66,
+    "ageDays": null,
+    "ageText": "66个月（5岁6个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "幼儿园活动",
+    "interests": [
+      "合作故事",
+      "音乐节奏"
+    ],
+    "goals": [
+      "支持协商角色与尊重不同选择"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "想编故事，愿意先听同伴提出情节",
+    "avatar": "child_029.jpg"
+  },
+  {
+    "id": "child_030",
+    "no": "030",
+    "name": "小林",
+    "ageMonths": 72,
+    "ageDays": null,
+    "ageText": "72个月（6岁0个月）",
+    "baselineDate": "2026-11-05",
+    "setting": "幼儿园活动",
+    "interests": [
+      "自然探究",
+      "规则游戏"
+    ],
+    "goals": [
+      "支持有依据表达与合作探究"
+    ],
+    "allergy": "未知，使用材料或组织相关活动前需向照护者确认。",
+    "latestStatus": "对户外观察有兴趣，希望与同伴共同记录",
+    "avatar": "child_030.jpg"
+  }
+]

@@ -1,0 +1,56 @@
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            target: --mac --arm64
+            artifact: dist/*.dmg
+          - os: windows-latest
+            target: --win --x64
+            artifact: dist/*.exe
+          - os: ubuntu-22.04
+            target: --linux --x64
+            artifact: dist/*.AppImage
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: tongban/pnpm-lock.yaml
+
+      - name: Install
+        working-directory: tongban
+        run: pnpm install --frozen-lockfile
+
+      - name: Build app
+        working-directory: tongban
+        run: pnpm run build
+
+      - name: Package
+        working-directory: tongban
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --config electron-builder.tongban.yml ${{ matrix.target }} --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tongban-${{ matrix.os }}
+          path: tongban/${{ matrix.artifact }}
+          if-no-files-found: warn

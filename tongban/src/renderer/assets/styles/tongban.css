@@ -1,0 +1,146 @@
+/*
+ * 童伴主题：温暖的奶油底色 + 鼠尾草青绿主色 + 杏橙点缀。
+ * 只覆盖 Cherry 设计令牌（--cs-*），组件不改，保证全站一致。
+ * 主色本身由偏好项 ui.theme_user.color_primary 注入（默认 #2F9C8A），这里覆盖其余表面色。
+ */
+:root {
+  --tb-sage-50: #eef7f4;
+  --tb-sage-100: #d7ede6;
+  --tb-sage-500: #2f9c8a;
+  --tb-sage-700: #1f6f62;
+  --tb-apricot-100: #fde9d6;
+  --tb-apricot-400: #f2a65a;
+  --tb-cream: #fffaf2;
+  --tb-cream-deep: #f6efe3;
+  --tb-ink: #2d3a36;
+
+  --cs-background: var(--tb-cream);
+  --cs-background-subtle: oklch(0.6 0.05 160 / 0.04);
+  --cs-foreground: var(--tb-ink);
+  --cs-card: #ffffff;
+  --cs-popover: #ffffff;
+  --cs-card-foreground: var(--tb-ink);
+  --cs-popover-foreground: var(--tb-ink);
+
+  --cs-border: oklch(0.45 0.04 120 / 0.14);
+  --cs-border-subtle: oklch(0.45 0.04 120 / 0.07);
+
+  --cs-secondary: oklch(0.6 0.06 165 / 0.08);
+  --cs-secondary-hover: oklch(0.6 0.06 165 / 0.14);
+  --cs-muted: oklch(0.6 0.06 165 / 0.07);
+  --cs-accent: var(--tb-sage-50);
+  --cs-accent-foreground: var(--tb-sage-700);
+
+  --cs-sidebar: var(--tb-cream-deep);
+  --cs-sidebar-accent: var(--tb-sage-100);
+  --cs-sidebar-foreground: var(--tb-ink);
+  --cs-sidebar-primary: var(--tb-sage-500);
+  --cs-sidebar-primary-foreground: #ffffff;
+  --cs-sidebar-accent-foreground: var(--tb-sage-700);
+  --cs-sidebar-border: oklch(0.45 0.04 120 / 0.1);
+
+  /* 圆角整体放大一点，更柔和 */
+  --cs-radius-lg: 0.875rem;
+  --cs-radius-xl: 1.125rem;
+
+  /* 中文优先字体 */
+  --font-family:
+    var(--app-user-font-family, 'PingFang SC'), 'HarmonyOS Sans SC', 'Source Han Sans SC', 'Microsoft YaHei UI',
+    -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+.dark {
+  --cs-background: oklch(0.22 0.012 170);
+  --cs-sidebar: oklch(0.25 0.015 170);
+  --cs-sidebar-accent: oklch(0.32 0.03 170);
+  --cs-sidebar-primary: var(--tb-sage-500);
+  --cs-accent: oklch(0.35 0.04 170 / 0.5);
+  --cs-accent-foreground: var(--tb-sage-100);
+}
+
+/* 欢迎页的建议卡片 */
+.tb-suggestion {
+  border: 1px solid var(--cs-border);
+  background: var(--cs-card);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--cs-foreground);
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+}
+.tb-suggestion:hover {
+  border-color: var(--tb-sage-500);
+  background: var(--tb-sage-50);
+  transform: translateY(-1px);
+}
+.dark .tb-suggestion:hover {
+  background: oklch(0.35 0.04 170 / 0.35);
+}
+
+/* ===== 幼儿头像与信息卡 ===== */
+.tb-child-avatar {
+  border: 2px solid var(--tb-cream);
+  box-shadow: 0 1px 3px rgb(45 58 54 / 0.12);
+}
+.tb-child-avatar--ring {
+  border-color: var(--tb-sage-100);
+  box-shadow: 0 0 0 2px var(--tb-sage-500), 0 2px 6px rgb(45 58 54 / 0.15);
+}
+.tb-child-card {
+  border: 1px solid var(--tb-sage-100);
+  background: linear-gradient(135deg, var(--tb-sage-50), var(--cs-card, #fff) 70%);
+  border-radius: 18px;
+  padding: 12px 14px;
+}
+.tb-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: var(--tb-apricot-100);
+  color: #8a4b12;
+  padding: 1px 8px;
+  line-height: 18px;
+}
+.tb-child-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 64px;
+  border-radius: 14px;
+  padding: 6px 2px;
+  transition: background 0.15s, transform 0.15s;
+}
+.tb-child-pick:hover {
+  background: var(--tb-sage-50);
+  transform: translateY(-2px);
+}
+.dark .tb-child-card {
+  border-color: rgb(255 255 255 / 0.08);
+  background: var(--cs-card);
+}
+.dark .tb-chip {
+  background: rgb(242 166 90 / 0.18);
+  color: #f6c48f;
+}
+.dark .tb-child-pick:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+/* 当前咨询条浮在消息区上方：用不透明底色压住下方滚动的文字，避免半截字露出来 */
+.tb-focus-bar {
+  position: relative;
+  z-index: 12;
+  background: var(--cs-background);
+  border-bottom: 1px solid var(--tb-sage-100);
+  box-shadow: 0 8px 16px -14px rgb(45 58 54 / 0.45);
+  padding-bottom: 10px;
+}
+.dark .tb-focus-bar {
+  border-bottom-color: rgb(255 255 255 / 0.08);
+}
