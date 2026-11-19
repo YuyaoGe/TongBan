@@ -1,0 +1,11 @@
+# 童伴工程根目录：只管理文档、数据、脚本；应用源码在 tongban/（独立仓库）
+tongban/
+.devprofile/
+.testprofile/
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# 训练/临时产物
+/tmp/
