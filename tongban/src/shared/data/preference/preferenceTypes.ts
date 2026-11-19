@@ -157,6 +157,7 @@ export const SIDEBAR_FAVORITES = [
   'translate',
   'mini_app',
   'knowledge',
+  'children',
   'files',
   'code_tools',
   'notes',

@@ -46,6 +46,7 @@ import { type SystemEventSchemas, systemRequestSchemas } from './system'
 import { type TabEventSchemas, tabRequestSchemas } from './tab'
 import { toolResultRequestSchemas } from './toolResult'
 import { type TranslateEventSchemas, translateRequestSchemas } from './translate'
+import { tongbanRequestSchemas } from './tongban'
 import { trashRequestSchemas } from './trash'
 import { type VoiceEventSchemas, voiceRequestSchemas } from './voice'
 import { type WebSearchEventSchemas, webSearchRequestSchemas } from './webSearch'
@@ -65,6 +66,7 @@ export const ipcRequestSchemas = {
   ...voiceRequestSchemas,
   ...apiGatewayRequestSchemas,
   ...appRequestSchemas,
+  ...tongbanRequestSchemas,
   ...backupRequestSchemas,
   ...binaryRequestSchemas,
   ...browserRequestSchemas,

@@ -144,3 +144,55 @@
 .dark .tb-focus-bar {
   border-bottom-color: rgb(255 255 255 / 0.08);
 }
+
+/* ===== 选孩子面板 / 档案页 ===== */
+.tb-panel {
+  border: 1px solid var(--tb-sage-100);
+  background: var(--cs-card, #fff);
+  border-radius: 18px;
+  padding: 12px 14px;
+  box-shadow: 0 6px 18px -14px rgb(45 58 54 / 0.35);
+}
+.tb-child-pick--active {
+  background: var(--tb-sage-50);
+}
+.tb-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--tb-sage-100);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--tb-sage-700);
+  background: var(--cs-card, #fff);
+  transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.tb-chip-btn:hover {
+  background: var(--tb-sage-50);
+  border-color: var(--tb-sage-500);
+}
+.tb-chip-btn--accent {
+  border-color: var(--tb-apricot-400);
+  color: #8a4b12;
+  background: var(--tb-apricot-100);
+}
+.tb-chip-btn--accent:hover {
+  background: #fbdcbd;
+  border-color: #e38c3a;
+}
+.dark .tb-panel {
+  border-color: rgb(255 255 255 / 0.08);
+}
+.dark .tb-chip-btn {
+  border-color: rgb(255 255 255 / 0.12);
+  color: var(--cs-foreground);
+}
+.dark .tb-chip-btn--accent {
+  background: rgb(242 166 90 / 0.18);
+  color: #f6c48f;
+}
+.dark .tb-child-pick--active {
+  background: rgb(255 255 255 / 0.06);
+}

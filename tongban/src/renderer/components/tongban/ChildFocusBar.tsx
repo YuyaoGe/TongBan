@@ -1,8 +1,11 @@
 import type { CherryUIMessage } from '@shared/data/types/message'
-import { AlertTriangle, Sparkles, Target } from 'lucide-react'
+import { openRoute } from '@renderer/services/mainWindowNavigation'
+import { AlertTriangle, ClipboardPen, FolderHeart, Sparkles, Target } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 
 import { childAvatarUrl, currentAge, findChildrenInText, type TongbanChild } from './children'
+import { FeedbackDialog } from './FeedbackDialog'
+import type { TongbanSend } from './sendToAgent'
 
 function messageText(message: CherryUIMessage): string {
   return (message.parts ?? [])
@@ -85,9 +88,10 @@ export function ChildProfileCard({ child }: { child: TongbanChild }) {
 }
 
 /** 会话顶部的“当前咨询”条：一个孩子直接展开卡片；多个孩子显示头像列表，点击切换。 */
-export function ChildFocusBar({ messages }: { messages: readonly CherryUIMessage[] }) {
+export function ChildFocusBar({ messages, send }: { messages: readonly CherryUIMessage[]; send?: TongbanSend }) {
   const children = useFocusedChildren(messages)
   const [activeId, setActiveId] = useState<string | null>(null)
+  const [feedbackOpen, setFeedbackOpen] = useState(false)
   useEffect(() => setActiveId(children[0]?.id ?? null), [children])
   if (children.length === 0) return null
   const active = children.find((c) => c.id === activeId) ?? children[0]
@@ -112,8 +116,35 @@ export function ChildFocusBar({ messages }: { messages: readonly CherryUIMessage
             </div>
           )}
         </div>
-        <ChildProfileCard child={active} />
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <ChildProfileCard child={active} />
+          </div>
+          <div className="flex shrink-0 flex-col gap-1">
+            <button
+              type="button"
+              className="tb-chip-btn tb-chip-btn--accent"
+              data-testid="tongban-focus-feedback"
+              onClick={() => setFeedbackOpen(true)}>
+              <ClipboardPen size={12} className="mr-1 inline" />
+              记录反馈
+            </button>
+            <button
+              type="button"
+              className="tb-chip-btn"
+              onClick={() => openRoute('/app/children', { childId: active.id })}>
+              <FolderHeart size={12} className="mr-1 inline" />
+              查看档案
+            </button>
+          </div>
+        </div>
       </div>
+      <FeedbackDialog
+        open={feedbackOpen}
+        child={active}
+        onOpenChange={setFeedbackOpen}
+        onSendToAssistant={send ? ({ prompt }) => void send(prompt) : undefined}
+      />
     </div>
   )
 }

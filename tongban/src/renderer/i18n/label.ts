@@ -182,7 +182,8 @@ const titleKeyMap = {
   paintings: 'title.paintings',
   settings: 'title.settings',
   translate: 'title.translate',
-  agents: 'agent.sidebar_title'
+  agents: 'agent.sidebar_title',
+  children: 'tongban.children.title'
 } as const
 
 export const getTitleLabelKey = (key: string): string => {
@@ -208,6 +209,7 @@ const sidebarIconKeyMap = {
   translate: 'translate.title',
   mini_app: 'miniApp.title',
   knowledge: 'knowledge.title',
+  children: 'tongban.children.title',
   files: 'files.title',
   code_tools: 'code.title',
   notes: 'notes.title'

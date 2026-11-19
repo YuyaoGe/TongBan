@@ -217,6 +217,16 @@ def main() -> None:
             "baselineDate": c["age_baseline_date"], "setting": c["setting"],
             "interests": c["interests"], "goals": c["proposed_goals"],
             "allergy": c["care"]["allergy"], "latestStatus": c["latest_status"]["text"],
+            "latestStatusAt": c["latest_status"]["recorded_at"],
+            "languageEnv": c["language_env"], "communication": c["communication"],
+            "support": c["support"], "engagement": c["engagement"],
+            "restrictions": c["care"]["restrictions"], "otherCare": c["care"]["other"],
+            "domains": c["domains"], "notes": c["notes"],
+            "latestStatusAt": c["latest_status"]["recorded_at"],
+            "languageEnv": c["language_env"], "communication": c["communication"],
+            "support": c["support"], "engagement": c["engagement"],
+            "restrictions": c["care"]["restrictions"], "otherCare": c["care"]["other"],
+            "domains": c["domains"], "notes": c["notes"],
             "avatar": f"{c['child_id']}.jpg" if avatar.exists() else None,
         })
 

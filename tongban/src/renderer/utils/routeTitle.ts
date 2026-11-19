@@ -16,6 +16,7 @@ const routeTitleKeys: Record<string, string> = {
   '/app/launchpad': 'title.launchpad',
   '/app/mini-app': 'title.apps',
   '/app/knowledge': 'title.knowledge',
+  '/app/children': 'tongban.children.title',
   '/app/files': 'title.files',
   '/app/code': 'title.code',
   '/app/notes': 'title.notes',

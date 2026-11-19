@@ -1,6 +1,11 @@
 # 童伴打包配置：在 electron-builder.yml 之上，去掉 Cherry 专用的原生件与发布钩子。
 extends: ./electron-builder.yml
 
+# 打包输出放到项目目录之外，避免上一次的安装包（.app / .exe）被当成源码再打进新包
+directories:
+  buildResources: build
+  output: ../.build-output
+
 # 原生模块在 beforePack 里按目标平台处理；不要让 electron-builder 再从源码重编（跨平台会失败）
 npmRebuild: false
 

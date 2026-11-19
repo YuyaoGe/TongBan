@@ -1,6 +1,7 @@
 import type { LucideProps } from 'lucide-react'
 import {
   BookOpenText,
+  FolderHeart,
   BotMessageSquare,
   HeartHandshake,
   Clock,
@@ -41,6 +42,7 @@ export const SIDEBAR_ICON_COMPONENTS = {
   translate: Languages,
   mini_app: LayoutGrid,
   knowledge: BookOpenText,
+  children: FolderHeart,
   files: Folder,
   code_tools: CodeMateIcon,
   notes: NotepadText
@@ -87,7 +89,7 @@ export function SidebarIcon({
   const Outline = NAVIGATION_ICON_COMPONENTS[icon]
   if (!active) return <Outline {...props} />
   // 童伴：两个主入口激活态用加粗描边，填充会糊掉图形细节
-  if (icon === 'agents' || icon === 'knowledge') return <Outline {...props} strokeWidth={2.2} />
+  if (icon === 'agents' || icon === 'knowledge' || icon === 'children') return <Outline {...props} strokeWidth={2.2} />
   if (icon === 'marketplace') return <Outline {...props} fill="currentColor" stroke="var(--sidebar)" />
   if (icon === 'scheduled_tasks') {
     return (

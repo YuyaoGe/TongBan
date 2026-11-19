@@ -176,12 +176,23 @@ export class TongbanBootstrapService extends BaseService {
 
     // 童伴只保留“工作”和“课程资源库”两个入口；旧配置里残留的翻译、绘画等入口一并清掉
     const shortcuts = preferences.get('ui.sidebar_shortcut') ?? []
-    const allowed = new Set(['agents', 'knowledge'])
+    const allowed = new Set(['agents', 'children', 'knowledge'])
+    const resourceOf = (item: unknown) =>
+      (item as { target?: { locator?: { providerId?: string; resourceId?: string } } }).target?.locator
     const pruned = shortcuts.filter((item) => {
-      const target = (item as { target?: { locator?: { providerId?: string; resourceId?: string } } }).target
-      return target?.locator?.providerId !== 'core.app' || allowed.has(target.locator.resourceId ?? '')
+      const locator = resourceOf(item)
+      return locator?.providerId !== 'core.app' || allowed.has(locator.resourceId ?? '')
     })
-    if (pruned.length !== shortcuts.length) await preferences.set('ui.sidebar_shortcut', pruned)
+    // 老版本没有“幼儿档案”入口：插到“师幼互动”后面
+    if (!pruned.some((item) => resourceOf(item)?.resourceId === 'children')) {
+      const at = pruned.findIndex((item) => resourceOf(item)?.resourceId === 'agents')
+      pruned.splice(at + 1, 0, {
+        id: 'sidebar-shortcut:core.app:children',
+        target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'children' } },
+        type: 'shortcut'
+      } as never)
+    }
+    if (JSON.stringify(pruned) !== JSON.stringify(shortcuts)) await preferences.set('ui.sidebar_shortcut', pruned)
 
     // 童伴主色：旧数据仍是 Cherry 绿时改为童伴青绿
     if (preferences.get('ui.theme_user.color_primary') === '#00b96b')

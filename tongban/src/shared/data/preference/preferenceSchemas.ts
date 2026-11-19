@@ -1074,7 +1074,7 @@ export const DefaultPreferences: PreferenceSchemas = {
     'ui.marketplace.skill_sources': [],
     'ui.navbar.position': 'top',
     'ui.sidebar.favorites': [{ id: 'agents', type: 'app' }, { id: 'assistants', type: 'app' }, { id: 'translate', type: 'app' }, { id: 'paintings', type: 'app' }, { id: 'knowledge', type: 'app' }],
-    'ui.sidebar_shortcut': [{ id: 'sidebar-shortcut:core.app:agents', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'agents' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:knowledge', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'knowledge' } }, type: 'shortcut' }],
+    'ui.sidebar_shortcut': [{ id: 'sidebar-shortcut:core.app:agents', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'agents' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:children', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'children' } }, type: 'shortcut' }, { id: 'sidebar-shortcut:core.app:knowledge', target: { kind: 'resource', locator: { providerId: 'core.app', resourceId: 'knowledge' } }, type: 'shortcut' }],
     'ui.theme_mode': PreferenceTypes.ThemeMode.system,
     'ui.theme_user.code_font_family': '',
     'ui.theme_user.color_primary': '#2F9C8A',

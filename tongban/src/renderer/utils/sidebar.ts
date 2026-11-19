@@ -48,7 +48,7 @@ function getConversationSearchParamFromUrl(url: string, name: string): string | 
  * Order here is the canonical sidebar order and drives preference defaults.
  */
 const SIDEBAR_APP_DEFINITIONS = [
-  // 童伴：只保留“工作”（智能体会话）与“课程资源库”（知识库），其余入口已移除
+  // 童伴：只保留“师幼互动”（智能体会话）、“幼儿档案”与“课程资源库”（知识库），其余入口已移除
   {
     id: 'agents',
     routePrefix: '/app/agents',
@@ -56,6 +56,10 @@ const SIDEBAR_APP_DEFINITIONS = [
       keyFromUrl: (url) => getConversationSearchParamFromUrl(url, CONVERSATION_ROUTES.agent.keyParam),
       urlForKey: (key) => conversationRouteUrl({ conversationType: 'agent', conversationId: key })
     }
+  },
+  {
+    id: 'children',
+    routePrefix: '/app/children'
   },
   {
     id: 'knowledge',

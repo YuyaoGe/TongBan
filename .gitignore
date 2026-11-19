@@ -17,3 +17,4 @@ tongban/.bin/
 tongban/.env
 tongban/.env.*
 tongban/*.log
+.build-output/

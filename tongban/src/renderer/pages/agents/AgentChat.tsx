@@ -15,6 +15,7 @@ import type { ResourceListRevealRequest } from '@renderer/components/chat/resour
 import ConversationCenterState from '@renderer/components/chat/shell/ConversationCenterState'
 import { ConversationGreeting } from '@renderer/components/chat/shell/ConversationGreeting'
 import { ChildFocusBar } from '@renderer/components/tongban/ChildFocusBar'
+import { createTongbanSend } from '@renderer/components/tongban/sendToAgent'
 import { TongbanWelcome } from '@renderer/components/tongban/TongbanWelcome'
 import ConversationShell from '@renderer/components/chat/shell/ConversationShell'
 import ConversationStageCenter from '@renderer/components/chat/shell/ConversationStageCenter'
@@ -716,12 +717,13 @@ const AgentChatSessionCenter = ({
       respondToolApproval={runtime.respondToolApproval}
     />
   )
+  const tongbanSend = createTongbanSend(runtime.sendMessage as never, activeAgent?.id, runtime.sessionId)
   const main = (
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       {isEmptyConversation && (
         <div className="pointer-events-none absolute inset-0 z-10">
           {activeAgent?.id === TONGBAN_AGENT_ID ? (
-            <TongbanWelcome onPick={(text) => void runtime.sendMessage({ text })} />
+            <TongbanWelcome send={tongbanSend} />
           ) : (
             <ConversationGreeting
               avatar={
@@ -734,7 +736,7 @@ const AgentChatSessionCenter = ({
           )}
         </div>
       )}
-      {activeAgent?.id === TONGBAN_AGENT_ID && !isEmptyConversation && <ChildFocusBar messages={runtime.uiMessages} />}
+      {activeAgent?.id === TONGBAN_AGENT_ID && !isEmptyConversation && <ChildFocusBar messages={runtime.uiMessages} send={tongbanSend} />}
       {messageList}
     </div>
   )

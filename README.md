@@ -11,7 +11,7 @@ docs/            需求、改造计划、开发日志、待办、原始材料（
 data/            幼儿画像、课程卡片、知识库种子数据、原始交付物
 scripts/         数据导入与生成脚本
 design/          图标、界面截图
-releases/        本地构建出的安装包（不进 git）
+.build-output/   本地打包输出（不进 git）
 tongban/         应用源码（基于 Cherry Studio 改造，AGPL-3.0）
 ```
 
@@ -20,7 +20,10 @@ tongban/         应用源码（基于 Cherry Studio 改造，AGPL-3.0）
 - **师幼互动助手**：唯一内置智能体，服务对象是老师；不面向幼儿，不安排幼儿看屏幕。
 - **幼儿档案**：30 名虚构儿童（0–72 月龄，跨年龄样本），每人一份档案，含五大领域的情境观察与观察状态、兴趣、支持方式、过敏与照护要求。
 - **课程资源库**：活动卡片（领域、适用月龄、步骤话术、观察要点、安全提示）+ 发展里程碑参考。
-- **当前咨询卡片**：会话顶部显示孩子头像、姓名、当前年龄、编号与场景、兴趣、支持方向、过敏提醒。
+- **选孩子 + 写需求**：欢迎页可按名字/编号/兴趣搜索、按月龄段筛选；选中孩子后由老师自己写需求（附快捷需求），再发给助手。
+- **当前咨询卡片**：会话顶部显示孩子头像、姓名、当前年龄、编号与场景、兴趣、支持方向、过敏提醒，并可一键“记录反馈 / 查看档案”。
+- **活动反馈**：文字 + 完成度/接受度/情绪 + 照片和视频，按孩子存档；保存时用视觉模型把照片和视频抽帧转成客观文字描述，写入“幼儿档案”知识库并交给助手调整下一次方案。
+- **幼儿档案页**：左侧头像列表（搜索/筛选），右侧完整档案、五大领域观察、反馈时间线（可打开原图原视频）。
 - **分层记忆**：完整会话记录 + 可检索的历史，用于“三周前那次观察”这类回溯。
 - **模型可切换**：默认阿里云百炼 `qwen3.8-flash`，可改为其他服务商或本地模型。
 
@@ -28,10 +31,11 @@ tongban/         应用源码（基于 Cherry Studio 改造，AGPL-3.0）
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| macOS（Apple 芯片） | `releases/童伴-0.1.0-arm64.dmg` | 拖入“应用程序”即可；未签名，首次打开需右键 → 打开 |
-| Windows（x64） | `releases/童伴-0.1.0-x64-setup.exe` | 安装版（可选择安装目录） |
-| Windows（x64） | `releases/童伴-0.1.0-x64-portable.exe` | 免安装便携版 |
-| Linux | 需要在 Linux 环境构建（见下） | AppImage / deb 目标已在配置里，macOS 上无法完整产出 |
+| macOS（Apple 芯片） | `TongBan-0.2.0-mac-arm64.dmg`（约 360 MB） | 拖入“应用程序”即可；未签名，首次打开需右键 → 打开 |
+| Windows（x64） | `TongBan-0.2.0-win-x64-setup.exe`（约 300 MB） | 安装版（可选择安装目录） |
+| Windows（x64） | `TongBan-0.2.0-win-x64-portable.exe`（约 300 MB） | 免安装便携版 |
+
+下载地址：GitHub Releases。Linux 暂不提供。
 
 ### 首次启动会自动完成的事
 
@@ -66,10 +70,9 @@ pnpm dev                      # 开发模式
 pnpm run build
 npx electron-builder --config electron-builder.tongban.yml --mac --arm64
 npx electron-builder --config electron-builder.tongban.yml --win --x64
-npx electron-builder --config electron-builder.tongban.yml --linux --x64
 ```
 
-Linux 目标建议在 Linux 或 CI 上执行（`.github/workflows/build.yml` 已配置三平台）。
+打包输出在项目根的 `.build-output/`（放在 `tongban/` 外面，避免旧安装包被打进新包）。
 
 ## 数据
 

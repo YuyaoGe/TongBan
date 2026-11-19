@@ -18,7 +18,22 @@ export interface TongbanChild {
   goals: string[]
   allergy: string
   latestStatus: string
+  latestStatusAt: string
+  languageEnv: string
+  communication: string
+  support: string
+  engagement: string
+  restrictions: string
+  otherCare: string
+  /** 五大领域的情境观察：领域 → [{ aspect, observation, status?, support? }] */
+  domains: Record<string, Array<{ aspect: string; observation: string; status?: string; support?: string }>>
+  /** 交付资料里的观察与反馈摘录 */
+  notes: Array<{ date: string; type: string; text: string }>
   avatar: string | null
+}
+
+export function findChild(id: string | undefined | null): TongbanChild | undefined {
+  return id ? TONGBAN_CHILDREN.find((c) => c.id === id) : undefined
 }
 
 const avatarUrls = import.meta.glob('../../assets/children/avatars/*.jpg', {
