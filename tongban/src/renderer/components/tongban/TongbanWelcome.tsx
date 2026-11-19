@@ -2,7 +2,7 @@ import { useChatBottomOverlayInset } from '@renderer/components/chat/layout/Chat
 import tongbanLogo from '@renderer/assets/images/tongban-logo.svg'
 import { TONGBAN_WELCOME } from '@shared/tongban/agent'
 import { openRoute } from '@renderer/services/mainWindowNavigation'
-import { Baby, ClipboardPen, FolderHeart, NotebookPen, Send, Sprout, UserPlus, X } from 'lucide-react'
+import { Baby, ClipboardPen, FolderHeart, NotebookPen, Send, Sparkles, Sprout, UserPlus, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
 import { ChildProfileCard } from './ChildFocusBar'
@@ -10,6 +10,7 @@ import { ChildFilterBar, ChildGrid, useChildFilter } from './ChildPicker'
 import { currentAge, findChild, type TongbanChild } from './children'
 import { markWelcomeMounted, onAskChild, takePendingChild } from './pendingChild'
 import { ChildFormDialog } from './ChildFormDialog'
+import { ChildImportDialog } from './ChildImportDialog'
 import { FeedbackDialog } from './FeedbackDialog'
 import type { TongbanSend } from './sendToAgent'
 
@@ -49,6 +50,7 @@ export function TongbanWelcome({ send }: TongbanWelcomeProps) {
   const [need, setNeed] = useState('')
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
 
   // 从幼儿资料页点“就 TA 提问”过来时，自动选中该孩子
   useEffect(() => {
@@ -96,6 +98,10 @@ export function TongbanWelcome({ send }: TongbanWelcomeProps) {
               onClick={() => setCreateOpen(true)}>
               <UserPlus size={12} className="mr-1" />
               新增孩子
+            </button>
+            <button type="button" className="tb-chip-btn shrink-0" onClick={() => setImportOpen(true)}>
+              <Sparkles size={12} className="mr-1" />
+              AI 导入
             </button>
           </div>
           <ChildGrid
@@ -189,6 +195,7 @@ export function TongbanWelcome({ send }: TongbanWelcomeProps) {
         )}
       </div>
 
+      <ChildImportDialog open={importOpen} onOpenChange={setImportOpen} />
       <ChildFormDialog
         open={createOpen}
         onOpenChange={setCreateOpen}

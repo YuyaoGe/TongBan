@@ -273,7 +273,7 @@ export function ChildFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={(v) => !saving && onOpenChange(v)}>
-      <DialogContent className="max-w-3xl" data-testid="tongban-child-form">
+      <DialogContent className="w-[min(860px,94vw)] max-w-none sm:max-w-none" data-testid="tongban-child-form">
         <DialogHeader>
           <DialogTitle>{child ? `编辑 ${child.name} 的资料` : '新增孩子'}</DialogTitle>
           <DialogDescription>

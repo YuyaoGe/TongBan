@@ -120,11 +120,13 @@ export const TongbanCustomChildInputSchema = z.object({
       z.object({
         aspect: z.string().max(20),
         observation: z.string().max(300),
-        status: z.string().max(30).optional(),
+        status: z.string().max(60).optional(),
         support: z.string().max(200).optional()
       })
     )
   ),
+  /** 导入资料里的多条观察摘录（按文字去重后追加） */
+  extraNotes: z.array(z.object({ date: z.string().max(20), type: z.string().max(20), text: z.string().max(1000) })).max(50).optional(),
   /** 可选：本次附带一条观察摘录 */
   note: z.string().max(500).optional(),
   noteType: z.string().max(20).optional(),
@@ -133,7 +135,69 @@ export const TongbanCustomChildInputSchema = z.object({
 })
 export type TongbanCustomChildInput = z.infer<typeof TongbanCustomChildInputSchema>
 
+/** AI 整理出的一条待确认草稿 */
+export const TongbanImportDraftSchema = z.object({
+  key: z.string(),
+  /** create 新增；update 合并进已新增的同名孩子；conflict 与内置孩子重名；invalid 缺信息或整理失败 */
+  action: z.enum(['create', 'update', 'conflict', 'invalid']),
+  existingId: z.string().optional(),
+  message: z.string().optional(),
+  sources: z.array(z.string()),
+  estimatedBirthDate: z.boolean(),
+  avatarFrom: z.string().optional(),
+  input: TongbanCustomChildInputSchema
+})
+export type TongbanImportDraft = z.infer<typeof TongbanImportDraftSchema>
+
+const BuiltinListSchema = z.array(z.object({ id: z.string(), name: z.string() })).max(500)
+const BatchFailedSchema = z.array(z.object({ id: z.string(), error: z.string() }))
+
 export const tongbanRequestSchemas = {
+  /** 选择资料文件（文档 + 图片，多选） */
+  'tongban.child.pick_files': defineRoute({ input: z.object({}).optional(), output: z.array(z.string()) }),
+  /** 选择一个目录 */
+  'tongban.child.pick_dir': defineRoute({ input: z.object({}).optional(), output: z.string().nullable() }),
+  /** AI 整理粘贴的文字 / 选择的文件 → 草稿（不保存） */
+  'tongban.child.import_text': defineRoute({
+    input: z.object({ text: z.string().max(200000), files: z.array(z.string()).max(200) }),
+    output: z.array(TongbanImportDraftSchema)
+  }),
+  /** AI 读取整个目录 → 草稿（不保存） */
+  'tongban.child.import_dir': defineRoute({
+    input: z.object({ dir: z.string().min(1) }),
+    output: z.array(TongbanImportDraftSchema)
+  }),
+  /** 确认后批量写入 */
+  'tongban.child.import_save': defineRoute({
+    input: z.object({ drafts: z.array(TongbanImportDraftSchema).max(300), builtin: BuiltinListSchema }),
+    output: z.object({
+      saved: z.array(z.object({ key: z.string(), id: z.string(), name: z.string(), action: z.enum(['create', 'update']) })),
+      failed: z.array(z.object({ key: z.string(), name: z.string(), error: z.string() }))
+    })
+  }),
+  'tongban.child.delete_many': defineRoute({
+    input: z.object({ ids: z.array(z.string()).max(500) }),
+    output: z.object({ deleted: z.array(z.string()), failed: BatchFailedSchema })
+  }),
+  'tongban.child.patch_many': defineRoute({
+    input: z.object({
+      ids: z.array(z.string()).max(500),
+      patch: z.object({
+        setting: z.string().max(20).optional(),
+        className: z.string().max(30).optional(),
+        languageEnv: z.string().max(60).optional(),
+        allergy: z.string().max(200).optional(),
+        restrictions: z.string().max(300).optional(),
+        otherCare: z.string().max(300).optional(),
+        latestStatus: z.string().max(300).optional(),
+        addInterests: z.array(z.string().max(30)).max(12).optional(),
+        addGoals: z.array(z.string().max(120)).max(8).optional(),
+        note: z.string().max(500).optional()
+      }),
+      builtin: BuiltinListSchema
+    }),
+    output: z.object({ updated: z.array(z.object({ id: z.string() }).passthrough()), failed: BatchFailedSchema })
+  }),
   'tongban.child.custom_list': defineRoute({
     input: z.object({}).optional(),
     output: z.array(TongbanCustomChildSchema)

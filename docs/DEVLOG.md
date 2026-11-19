@@ -176,3 +176,16 @@
   - 入口：幼儿档案页头部“新增孩子”、欢迎页筛选栏旁“新增孩子”；新增孩子在列表里带“新增”标记，资料页有“编辑”“删除”。
 - 提示词：说明老师可新增孩子（031 起），名册查不到要按名字再检索档案。
 - 验证：重名“小乐”被拒；新增“小桃”（上传头像、兴趣、两条领域观察、支持方向、鸡蛋过敏）→ 资料页正确；编辑后知识库条目 completed、旧条目清掉；资料页“就 TA 提问”预选小桃 → 助手检索到档案，回答引用安抚巾、兴趣和鸡蛋过敏；删除后本地与知识库都清空。打包两平台均通过密钥扫描（mac 363 MB / win 302 MB）。
+
+## 2026-11-19（深夜续）v0.5.0：批量管理与 AI 批量导入
+- 需求：批量删除 / 增加 / 修改；把乱七八糟的文字或文件扔进去，或让 AI 读一个目录，自动按固定格式建档并配上头像。
+- 主进程 `main/tongban/childImport.ts`：
+  - 文本提取：txt/md/csv/tsv/json 直接读；docx/xlsx/pptx/od* 用 officeparser；pdf 用 `utils/pdf`；doc 用 word-extractor。
+  - AI 抽取：百炼 qwen3.8-flash，`response_format: json_object`，系统提示词规定字段结构（与画像一致）、不编造、日期规范、只有年龄填 ageMonths、自理能力归入发展观察而非照护、临时状况放最近状态。长文本按空行切块（每块 ≤14000 字），3 路并发；同名结果合并。
+  - 头像：资料里点名的文件 > 同子文件夹唯一图片/名为“头像” > 文件名含孩子名字；Electron nativeImage 居中裁方 256px JPEG。
+  - 目录规则：直接子文件夹 = 一个孩子；根目录散文件各自整理；最多 400 个文件、3 层。
+  - 只产出草稿；`saveImportDrafts` 确认后写入：create 新建，update 合并进已新增的同名孩子（新资料优先，已有内容补空，观察项与摘录追加去重，原观察日期保留）。
+- `childStore`：`recordToInput`、`deleteCustomChildren`、`patchCustomChildren`（覆盖/追加两类字段）；已带“观察日期”的状态不再改写日期；`extraNotes` 支持多条摘录。
+- IPC：`tongban.child.{pick_files,pick_dir,import_text,import_dir,import_save,delete_many,patch_many}`。开发期 `TONGBAN_TEST_PICK_DIR` 可让选目录直接返回测试目录（打包版忽略）。
+- 界面：`ChildImportDialog`（来源两种 → AI 整理 → 预览可改名/日期、展开看整理结果、状态徽章 → 保存）；`ChildBatchEditDialog`；档案页“新增孩子 / AI 批量导入 / 批量管理”，批量模式勾选（只能勾新增的）、全选、批量修改、批量删除；欢迎页增加“AI 导入”。弹窗宽度改为 `w-[min(880px,94vw)]`（默认 sm:max-w-lg 会把右侧状态挤出去）。
+- 实测（/tmp 测试目录：两个子文件夹、聊天记录、CSV 名册、三张图片）：11 秒整理出 6 个孩子，朵朵/阳阳/糖糖头像匹配正确，糖糖/豆豆/阳阳按年龄推算出生日期；保存后知识库 6 条 completed。粘贴文字：朵朵识别为“更新”并合并新观察、保留头像；小乐判为与内置重名；小雪缺年龄判为待补充。批量修改 6 人班级与摘录成功；批量删除同步清除知识库条目。两平台打包通过密钥扫描。

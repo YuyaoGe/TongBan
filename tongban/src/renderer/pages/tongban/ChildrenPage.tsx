@@ -3,13 +3,15 @@ import { openRoute } from '@renderer/services/mainWindowNavigation'
 import { toast } from '@renderer/services/toast'
 import type { TongbanChildConversation, TongbanFeedbackRecord } from '@shared/ipc/schemas/tongban'
 import { TONGBAN_AGENT_ID } from '@shared/tongban/agent'
-import { ClipboardPen, FolderHeart, MessageCircleHeart, MessagesSquare, Pencil, Play, ShieldAlert, Trash2, UserPlus } from 'lucide-react'
+import { ClipboardPen, FolderHeart, MessageCircleHeart, MessagesSquare, ListChecks, Pencil, Play, ShieldAlert, Sparkles, Trash2, UserPlus } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 import { ChildAvatar } from '@renderer/components/tongban/ChildFocusBar'
 import { ChildFilterBar, useChildFilter } from '@renderer/components/tongban/ChildPicker'
 import { currentAge, findChild, refreshCustomChildren, TONGBAN_CHILDREN, type TongbanChild, useTongbanChildren } from '@renderer/components/tongban/children'
+import { ChildBatchEditDialog } from '@renderer/components/tongban/ChildBatchEditDialog'
 import { ChildFormDialog } from '@renderer/components/tongban/ChildFormDialog'
+import { ChildImportDialog } from '@renderer/components/tongban/ChildImportDialog'
 import { coursesForAge, type TongbanCourse } from '@renderer/components/tongban/courses'
 import { askAboutChild } from '@renderer/components/tongban/pendingChild'
 import { FeedbackDialog } from '@renderer/components/tongban/FeedbackDialog'
@@ -207,6 +209,7 @@ function ChildDetail({ child, onDeleted }: { child: TongbanChild; onDeleted: () 
             <span className="text-foreground">{age.text}</span>
             <span className="text-muted-foreground text-xs">
               编号 {child.no} · {child.setting}
+              {child.className ? ` · ${child.className}` : ''}
             </span>
           </div>
           <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
@@ -451,6 +454,10 @@ export default function ChildrenPage({ childId, onChildChange }: { childId?: str
   const filter = useChildFilter()
   const { version } = useTongbanChildren()
   const [createOpen, setCreateOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
+  const [batchEditOpen, setBatchEditOpen] = useState(false)
+  const [batchMode, setBatchMode] = useState(false)
+  const [checked, setChecked] = useState<Set<string>>(new Set())
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const selected = useMemo(() => findChild(childId) ?? TONGBAN_CHILDREN[0], [childId, version])
   const [counts, setCounts] = useState<Record<string, number>>({})
@@ -466,32 +473,125 @@ export default function ChildrenPage({ childId, onChildChange }: { childId?: str
       .catch(() => {})
   }, [childId])
 
+  // 列表变化后去掉已不存在的勾选
+  useEffect(() => {
+    setChecked((s) => new Set([...s].filter((id) => TONGBAN_CHILDREN.some((c) => c.id === id && c.custom))))
+  }, [version])
+
+  const visibleCustom = filter.children.filter((c) => c.custom)
+  const checkedChildren = TONGBAN_CHILDREN.filter((c) => checked.has(c.id))
+  const toggle = (id: string) =>
+    setChecked((s) => {
+      const n = new Set(s)
+      if (n.has(id)) n.delete(id)
+      else n.add(id)
+      return n
+    })
+
+  const batchDelete = async () => {
+    if (!checkedChildren.length) return
+    if (
+      !window.confirm(
+        `删除这 ${checkedChildren.length} 个孩子？\n${checkedChildren.map((c) => c.name).join('、')}\n\n资料页和“幼儿档案”里的内容会一起删除（已记录的活动反馈保留在本机）。`
+      )
+    )
+      return
+    const { deleted, failed } = await ipcApi.request('tongban.child.delete_many', { ids: checkedChildren.map((c) => c.id) })
+    await refreshCustomChildren()
+    if (deleted.length) toast.success(`已删除 ${deleted.length} 个孩子`)
+    if (failed.length) toast.error(`${failed.length} 个没删掉：${failed.map((f) => f.error).join('；')}`)
+    setChecked(new Set())
+    if (selected && deleted.includes(selected.id)) onChildChange(undefined)
+  }
+
   return (
     <div className="flex h-full min-h-0 w-full" data-testid="tongban-children-page">
-      <aside className="flex w-[300px] shrink-0 flex-col gap-2.5 border-border-subtle border-r p-3">
+      <aside className="flex w-[320px] shrink-0 flex-col gap-2.5 border-border-subtle border-r p-3">
         <div className="flex items-center gap-2 font-medium text-foreground">
           <FolderHeart size={16} className="text-primary" />
           幼儿档案
           <span className="text-muted-foreground text-xs">共 {TONGBAN_CHILDREN.length} 人</span>
-          <button
-            type="button"
-            className="tb-chip-btn tb-chip-btn--accent ml-auto"
-            data-testid="tongban-add-child"
-            onClick={() => setCreateOpen(true)}>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          <button type="button" className="tb-chip-btn tb-chip-btn--accent" data-testid="tongban-add-child" onClick={() => setCreateOpen(true)}>
             <UserPlus size={12} className="mr-1" />
             新增孩子
           </button>
+          <button type="button" className="tb-chip-btn" data-testid="tongban-import-children" onClick={() => setImportOpen(true)}>
+            <Sparkles size={12} className="mr-1" />
+            AI 批量导入
+          </button>
+          <button
+            type="button"
+            className={`tb-chip-btn ${batchMode ? '!border-primary !bg-primary/10' : ''}`}
+            data-testid="tongban-batch-mode"
+            onClick={() => {
+              setBatchMode((v) => !v)
+              setChecked(new Set())
+            }}>
+            <ListChecks size={12} className="mr-1" />
+            {batchMode ? '退出批量' : '批量管理'}
+          </button>
         </div>
+        {batchMode && (
+          <div className="flex flex-col gap-1.5 rounded-lg bg-muted/60 p-2 text-xs" data-testid="tongban-batch-bar">
+            <div className="flex items-center gap-2">
+              <span className="text-foreground">已选 {checkedChildren.length} 个</span>
+              <button
+                type="button"
+                className="text-primary hover:underline"
+                onClick={() =>
+                  setChecked((s) =>
+                    visibleCustom.every((c) => s.has(c.id)) ? new Set() : new Set([...s, ...visibleCustom.map((c) => c.id)])
+                  )
+                }>
+                {visibleCustom.length && visibleCustom.every((c) => checked.has(c.id)) ? '取消全选' : `全选新增的（${visibleCustom.length}）`}
+              </button>
+            </div>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                disabled={!checkedChildren.length}
+                className="tb-chip-btn disabled:opacity-50"
+                data-testid="tongban-batch-edit-open"
+                onClick={() => setBatchEditOpen(true)}>
+                <Pencil size={12} className="mr-1" />
+                批量修改
+              </button>
+              <button
+                type="button"
+                disabled={!checkedChildren.length}
+                className="tb-chip-btn !text-destructive disabled:opacity-50"
+                data-testid="tongban-batch-delete"
+                onClick={() => void batchDelete()}>
+                <Trash2 size={12} className="mr-1" />
+                批量删除
+              </button>
+            </div>
+            <span className="text-muted-foreground">内置的 30 个示例孩子只读，只能勾选老师新增的孩子。</span>
+          </div>
+        )}
         <ChildFilterBar {...filter} />
         <div className="min-h-0 flex-1 overflow-y-auto">
           <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
             {filter.children.map((child) => (
-              <li key={child.id}>
+              <li key={child.id} className="flex items-center gap-1">
+                {batchMode && (
+                  <input
+                    type="checkbox"
+                    aria-label={`选择${child.name}`}
+                    data-testid={`tongban-check-${child.id}`}
+                    disabled={!child.custom}
+                    checked={checked.has(child.id)}
+                    onChange={() => toggle(child.id)}
+                    className="ml-1 shrink-0 disabled:opacity-30"
+                  />
+                )}
                 <button
                   type="button"
-                  onClick={() => onChildChange(child.id)}
+                  onClick={() => (batchMode && child.custom ? toggle(child.id) : onChildChange(child.id))}
                   data-testid={`tongban-archive-${child.id}`}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors ${selected?.id === child.id ? 'bg-primary/12' : 'hover:bg-muted'}`}>
+                  className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors ${selected?.id === child.id && !batchMode ? 'bg-primary/12' : 'hover:bg-muted'}`}>
                   <ChildAvatar child={child} size={32} />
                   <span className="min-w-0 flex-1">
                     <span className="block text-foreground text-sm">{child.name}</span>
@@ -512,7 +612,8 @@ export default function ChildrenPage({ childId, onChildChange }: { childId?: str
         <div className="mx-auto max-w-3xl">{selected && <ChildDetail key={selected.id} child={selected} onDeleted={() => onChildChange(undefined)} />}</div>
       </main>
       <ChildFormDialog open={createOpen} onOpenChange={setCreateOpen} onSaved={(child) => onChildChange(child.id)} />
+      <ChildImportDialog open={importOpen} onOpenChange={setImportOpen} onDone={(id) => id && onChildChange(id)} />
+      <ChildBatchEditDialog open={batchEditOpen} children={checkedChildren} onOpenChange={setBatchEditOpen} />
     </div>
   )
 }
-

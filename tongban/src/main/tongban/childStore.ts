@@ -232,7 +232,8 @@ export async function saveCustomChild(input: TongbanCustomChildInput, builtin: A
       .map((item) => ({
         aspect: item.aspect.trim() || '观察表现',
         observation: item.observation.trim(),
-        status: statusLine(item.status || '尚未观察或评价', today),
+        // 已带观察日期的（来自原记录或导入资料）保留原日期
+        status: /观察日期/.test(item.status ?? '') ? item.status! : statusLine(item.status || '尚未观察或评价', today),
         ...(item.support?.trim() ? { support: item.support.trim() } : {})
       }))
     if (!domains[domain].length) {
@@ -272,6 +273,15 @@ export async function saveCustomChild(input: TongbanCustomChildInput, builtin: A
     createdAt: existing?.createdAt ?? now.toISOString(),
     updatedAt: now.toISOString()
   }
+  if (input.extraNotes?.length) {
+    const seen = new Set(record.notes.map((n) => n.text))
+    for (const n of input.extraNotes) {
+      if (n.text.trim() && !seen.has(n.text.trim())) {
+        record.notes.push({ date: n.date || today, type: n.type || '导入资料', text: n.text.trim() })
+        seen.add(n.text.trim())
+      }
+    }
+  }
   if (input.note?.trim()) record.notes = [...record.notes, { date: today, type: input.noteType || '老师观察', text: input.note.trim() }]
   record.rawText = buildRawText(record)
 
@@ -305,4 +315,91 @@ export async function reindexCustomChildren(): Promise<void> {
       logger.warn('补写新增儿童到知识库失败', { id: child.id, error })
     }
   }
+}
+
+/** 把已保存的记录还原成表单输入（批量修改 / 导入合并时用），observation 日期保留。 */
+export function recordToInput(c: TongbanCustomChild): TongbanCustomChildInput {
+  const domains: TongbanCustomChildInput['domains'] = {}
+  for (const domain of TONGBAN_DOMAINS) {
+    domains[domain] = (c.domains[domain] ?? [])
+      .filter((i) => i.observation && i.observation !== '暂无记录')
+      .map((i) => ({ aspect: i.aspect, observation: i.observation, status: i.status, support: i.support ?? '' }))
+  }
+  return {
+    id: c.id,
+    name: c.name,
+    birthDate: c.birthDate,
+    setting: c.setting,
+    className: c.className,
+    languageEnv: c.languageEnv,
+    interests: c.interests,
+    goals: c.goals,
+    communication: c.communication,
+    support: c.support,
+    engagement: c.engagement,
+    allergy: c.allergy.startsWith('未知') ? '' : c.allergy,
+    restrictions: c.restrictions === NOT_REPORTED ? '' : c.restrictions,
+    otherCare: c.otherCare === NOT_REPORTED ? '' : c.otherCare,
+    latestStatus: c.latestStatus,
+    domains
+  }
+}
+
+export async function deleteCustomChildren(ids: string[]): Promise<{ deleted: string[]; failed: Array<{ id: string; error: string }> }> {
+  const deleted: string[] = []
+  const failed: Array<{ id: string; error: string }> = []
+  for (const id of ids) {
+    try {
+      await deleteCustomChild(id)
+      deleted.push(id)
+    } catch (error) {
+      failed.push({ id, error: (error as Error).message })
+    }
+  }
+  return { deleted, failed }
+}
+
+export interface ChildPatch {
+  setting?: string
+  className?: string
+  languageEnv?: string
+  allergy?: string
+  restrictions?: string
+  otherCare?: string
+  latestStatus?: string
+  addInterests?: string[]
+  addGoals?: string[]
+  note?: string
+}
+
+/** 批量修改：填了的字段覆盖，兴趣 / 支持方向追加，观察摘录追加一条。 */
+export async function patchCustomChildren(ids: string[], patch: ChildPatch, builtin: Array<{ id: string; name: string }>) {
+  const byId = new Map(listCustomChildren().map((c) => [c.id, c]))
+  const updated: TongbanCustomChild[] = []
+  const failed: Array<{ id: string; error: string }> = []
+  for (const id of ids) {
+    const current = byId.get(id)
+    if (!current) {
+      failed.push({ id, error: '只能修改老师自己新增的孩子' })
+      continue
+    }
+    const input = recordToInput(current)
+    for (const key of ['setting', 'className', 'languageEnv', 'allergy', 'restrictions', 'otherCare', 'latestStatus'] as const) {
+      const v = patch[key]?.trim()
+      if (v) input[key] = v
+    }
+    const union = (a: string[], b?: string[]) => Array.from(new Set([...a, ...(b ?? []).map((x) => x.trim()).filter(Boolean)]))
+    input.interests = union(input.interests, patch.addInterests)
+    input.goals = union(input.goals, patch.addGoals)
+    if (patch.note?.trim()) {
+      input.note = patch.note.trim()
+      input.noteType = '老师观察（批量记录）'
+    }
+    try {
+      updated.push(await saveCustomChild(input, builtin))
+    } catch (error) {
+      failed.push({ id, error: (error as Error).message })
+    }
+  }
+  return { updated, failed }
 }
