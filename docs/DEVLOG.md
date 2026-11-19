@@ -137,3 +137,27 @@
 - 版本 0.2.0。打包输出改到项目外 `../.build-output`：之前输出在 `tongban/dist`，后打的平台会把先打的平台安装包一起打进 asar（v0.1.0 的 Windows 包 1.1 GB 里其实带着整个 mac 应用）。现在 mac dmg 361 MB、Windows 安装版/便携版各 302 MB。
 - 本机 `/Applications/童伴.app` 已升级到 0.2.0（保留原有数据，侧栏自动出现“幼儿档案”）。
 - 验证：两套类型检查 0 错误；开发版实测搜索“球”→5 人、3–6 岁→7 人；选中小安写需求；反馈弹窗上传照片 + webm 视频 → 落盘、写知识库、画面识别、助手回复引用画面观察；档案页显示反馈与画面观察。
+
+## 2026-11-19（夜）v0.3.0：幼儿资料页、首次启动填写 API Key、安装包去除隐私信息
+
+**隐私事故与处理**
+- 发现 v0.1.0 / v0.2.0 的安装包把 `tongban/.env`（含开发用百炼 Key）打进了 `app.asar`。仓库源码从未包含 Key（`git grep` 全历史为空），仓库为 private。
+- 处理：立即删除 GitHub Releases 上 v0.1.0、v0.2.0 的全部 6 个安装包；建议在百炼控制台作废该 Key 并换新。
+- 根治：
+  - 打包过滤 `!.env`、`!.env.*`、`!**/tongban.config.json`；
+  - 新增 afterPack 钩子 `scripts/packaging/tongban-secret-check.js`：扫描 asar 与资源目录，发现 `.env` / `tongban.config.json` / 形如 `sk-…` 的 Key（前面不紧挨字母、含数字）/ 与本机 `.env` 中 Key 完全一致的字符串，就中止打包。第一次跑出现 `task-progress`、`ask-user` 之类误报，已收紧规则。
+  - v0.3.0 mac/win 包均通过检查，asar 中无 `.env`。
+
+**首次启动填写 API Key**
+- `TongbanBootstrapService`：没有 Key 时不再提前退出，服务商、模型、育儿助手照常配置；知识库导入（需要向量化）推迟到有 Key 之后。
+- 新方法 `hasApiKey()` / `setApiKey()`：先请求百炼 `/models` 校验（401/403 → “Key 无效或没有权限”），再写 `userData/tongban.config.json`（权限 600）并替换服务商 Key，随后补做知识库导入。
+- IPC `tongban.apikey.status` / `tongban.apikey.set`；界面 `components/tongban/ApiKeyGate.tsx`：不可关闭的“欢迎使用童伴”弹窗，提示获取方式（区分 sk- Key 与 LTAI AccessKey）。
+- 实测（全新数据、无 Key）：弹窗出现 → 错误 Key 提示“无效或没有权限” → 正确 Key 通过，弹窗关闭，两个知识库 54 条全部完成索引。
+
+**幼儿资料页**
+- 档案页右侧改为每个孩子一页，五个分栏：概览（照护提醒、支持方向、最近状态 + 最近一次反馈、互动方式）/ 成长观察（五大领域、摘录）/ 活动反馈（时间线）/ 咨询记录（新 IPC `tongban.child.conversations`：按名字或 child_NNN 搜消息，列出相关会话，点击回到对话）/ 相关资料（按当前月龄匹配的课程卡片，可展开步骤与观察要点；原始资料.txt 全文）。
+- 入口：欢迎页选中孩子后“查看资料页”；会话顶部卡片的头像、名字、“资料页”按钮；档案列表。
+- 资料页“就 TA 提问”：`pendingChild.ts` 记下孩子 → 打开师幼互动；欢迎页可见则直接选中，否则 AgentPage 新开空会话再选中。
+- 修：每次跳转都新开一个“幼儿档案”标签 → 幼儿档案、师幼互动与笔记一样复用已有标签。
+- 修：会话详情面板里内置工具显示为 “cherry-tools · …” → 显示为“童伴 · …”。
+- 数据：`gen_seed_data.py` 额外导出 `assets/children/courses.json`；`import_children.py` 带上原始资料全文。

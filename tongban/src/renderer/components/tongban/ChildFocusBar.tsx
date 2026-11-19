@@ -48,15 +48,32 @@ export function ChildAvatar({ child, size = 40, ring = false }: { child: Tongban
 }
 
 /** 单个孩子的基础信息卡：头像、名字、当前年龄、场景、兴趣、支持方向、过敏提醒。 */
-export function ChildProfileCard({ child }: { child: TongbanChild }) {
+export function ChildProfileCard({ child, linkToProfile = true }: { child: TongbanChild; linkToProfile?: boolean }) {
   const age = currentAge(child)
+  const openProfile = linkToProfile ? () => openRoute('/app/children', { childId: child.id }) : undefined
   const allergyUnknown = !child.allergy || child.allergy.startsWith('未知')
   return (
     <div className="tb-child-card flex items-start gap-3" data-testid="tongban-child-card">
-      <ChildAvatar child={child} size={52} ring />
+      <button
+        type="button"
+        disabled={!openProfile}
+        onClick={openProfile}
+        title={openProfile ? `打开${child.name}的资料页` : undefined}
+        className="shrink-0 rounded-full disabled:cursor-default">
+        <ChildAvatar child={child} size={52} ring />
+      </button>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span className="font-semibold text-base text-foreground">{child.name}</span>
+          {openProfile ? (
+            <button
+              type="button"
+              onClick={openProfile}
+              className="font-semibold text-base text-foreground underline-offset-4 hover:text-primary hover:underline">
+              {child.name}
+            </button>
+          ) : (
+            <span className="font-semibold text-base text-foreground">{child.name}</span>
+          )}
           <span className="text-foreground text-sm">{age.text}</span>
           <span className="text-muted-foreground text-xs">
             编号 {child.no} · {child.setting}
@@ -134,7 +151,7 @@ export function ChildFocusBar({ messages, send }: { messages: readonly CherryUIM
               className="tb-chip-btn"
               onClick={() => openRoute('/app/children', { childId: active.id })}>
               <FolderHeart size={12} className="mr-1 inline" />
-              查看档案
+              资料页
             </button>
           </div>
         </div>

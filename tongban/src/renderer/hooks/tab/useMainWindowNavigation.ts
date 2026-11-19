@@ -9,6 +9,8 @@ import type { MainWindowInitData } from '@shared/types/mainWindow'
 
 import { useTabs } from './useTabs'
 
+const REUSED_TAB_PATHS = new Set(['/app/notes', '/app/children', '/app/agents'])
+
 function useOpenSettingsRoute() {
   const { tabs, openTab, setActiveTab, updateTab } = useTabs()
   const settingsTabIdRef = useRef<string | null>(null)
@@ -112,8 +114,10 @@ export function useMainWindowNavigation() {
     (to: string) => {
       if (isSettingsPath(to)) {
         openSettingsRoute(to)
-      } else if (to.split('?')[0] === '/app/notes') {
-        const notesTab = tabs.find((tab) => tab.type === 'route' && tab.url.split('?')[0] === '/app/notes')
+      } else if (REUSED_TAB_PATHS.has(to.split('?')[0])) {
+        // 童伴：笔记、幼儿档案、师幼互动复用已有标签，只换地址参数（不在每次跳转时多开一个标签）
+        const base = to.split('?')[0]
+        const notesTab = tabs.find((tab) => tab.type === 'route' && tab.url.split('?')[0] === base)
         const notesTabId = notesTab?.id ?? pendingNotesTabIdRef.current
         if (notesTabId) {
           updateTab(notesTabId, { url: to })

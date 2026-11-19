@@ -29,6 +29,8 @@ export interface TongbanChild {
   domains: Record<string, Array<{ aspect: string; observation: string; status?: string; support?: string }>>
   /** 交付资料里的观察与反馈摘录 */
   notes: Array<{ date: string; type: string; text: string }>
+  /** 交付的原始资料.txt 全文 */
+  rawText: string
   avatar: string | null
 }
 

@@ -222,6 +222,8 @@ def main() -> None:
             "support": c["support"], "engagement": c["engagement"],
             "restrictions": c["care"]["restrictions"], "otherCare": c["care"]["other"],
             "domains": c["domains"], "notes": c["notes"],
+            "rawText": raw.lstrip("\ufeff").strip(),
+            "rawText": raw.lstrip("\ufeff").strip(),
             "latestStatusAt": c["latest_status"]["recorded_at"],
             "languageEnv": c["language_env"], "communication": c["communication"],
             "support": c["support"], "engagement": c["engagement"],

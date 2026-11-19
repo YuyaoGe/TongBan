@@ -1,12 +1,14 @@
 import { useChatBottomOverlayInset } from '@renderer/components/chat/layout/ChatViewportInsetContext'
 import tongbanLogo from '@renderer/assets/images/tongban-logo.svg'
 import { TONGBAN_WELCOME } from '@shared/tongban/agent'
-import { Baby, ClipboardPen, NotebookPen, Send, Sprout, X } from 'lucide-react'
-import { useState } from 'react'
+import { openRoute } from '@renderer/services/mainWindowNavigation'
+import { Baby, ClipboardPen, FolderHeart, NotebookPen, Send, Sprout, X } from 'lucide-react'
+import { useEffect, useState } from 'react'
 
 import { ChildProfileCard } from './ChildFocusBar'
 import { ChildFilterBar, ChildGrid, useChildFilter } from './ChildPicker'
-import { currentAge, type TongbanChild } from './children'
+import { currentAge, findChild, type TongbanChild } from './children'
+import { markWelcomeMounted, onAskChild, takePendingChild } from './pendingChild'
 import { FeedbackDialog } from './FeedbackDialog'
 import type { TongbanSend } from './sendToAgent'
 
@@ -46,6 +48,21 @@ export function TongbanWelcome({ send }: TongbanWelcomeProps) {
   const [need, setNeed] = useState('')
   const [feedbackOpen, setFeedbackOpen] = useState(false)
 
+  // 从幼儿资料页点“就 TA 提问”过来时，自动选中该孩子
+  useEffect(() => {
+    markWelcomeMounted(true)
+    const pick = () => {
+      const child = findChild(takePendingChild())
+      if (child) setSelected(child)
+    }
+    pick()
+    const off = onAskChild(pick)
+    return () => {
+      off()
+      markWelcomeMounted(false)
+    }
+  }, [])
+
   const submit = () => {
     if (!selected || !need.trim()) return
     void send(buildChildRequest(selected, need))
@@ -80,6 +97,14 @@ export function TongbanWelcome({ send }: TongbanWelcomeProps) {
                 <div className="min-w-0 flex-1">
                   <ChildProfileCard child={selected} />
                 </div>
+                <button
+                  type="button"
+                  className="tb-chip-btn shrink-0"
+                  data-testid="tongban-welcome-open-profile"
+                  onClick={() => openRoute('/app/children', { childId: selected.id })}>
+                  <FolderHeart size={12} className="mr-1" />
+                  查看资料页
+                </button>
                 <button
                   type="button"
                   aria-label="取消选择"

@@ -49,7 +49,9 @@ function resourceLabel(
   if (resource.category !== 'mcp-tools') return name
   const parsed = parseFunctionCallToolName(name)
   const serverId = resource.source || parsed?.serverPart
-  const server = serverId ? (serverNames.get(serverId) ?? serverId) : undefined
+  const rawServer = serverId ? (serverNames.get(serverId) ?? serverId) : undefined
+  // 童伴：内置工具不显示 Cherry 的命名空间
+  const server = rawServer && /cherry/i.test(rawServer) ? '童伴' : rawServer
   const tool = startCase(parsed?.toolPart ?? name.replace(/^mcp__/, '')).replace(
     /\b(Mcp|Js|Cli|Api|Url|Id|Json|Sql|Http)\b/g,
     (word) => word.toUpperCase()

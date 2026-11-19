@@ -38,6 +38,7 @@ import { useAutoBackupEvents } from './hooks/useAutoBackupEvents'
 import { useCherryCloudSubscriptionReminder } from './hooks/useCherryCloudSubscriptionReminder'
 import { useTopicNamingErrorNotification } from './hooks/useTopicNamingErrorNotification'
 import { PrivacyPolicyUpdateGate } from './privacy/PrivacyPolicyUpdateGate'
+import { ApiKeyGate } from '@renderer/components/tongban/ApiKeyGate'
 
 const logger = loggerService.withContext('MainApp')
 const OnboardingPage = lazy(() => import('./onboarding/OnboardingPage'))
@@ -140,6 +141,8 @@ export function MainWindowContent(): React.ReactElement {
           <DictationShortcutHost />
           <VoicePlaybackHost />
           {providerSetupStatus === 'pending' ? null : <PrivacyPolicyUpdateGate />}
+          {/* 童伴：没填百炼 API Key 时首先弹窗请用户填写 */}
+          <ApiKeyGate />
         </MandatoryGateProvider>
       </SidebarShortcutRegistryProvider>
     </TabsProvider>

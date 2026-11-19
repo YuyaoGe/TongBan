@@ -1,13 +1,16 @@
 import { ipcApi } from '@renderer/ipc'
 import { openRoute } from '@renderer/services/mainWindowNavigation'
 import { toast } from '@renderer/services/toast'
-import type { TongbanFeedbackRecord } from '@shared/ipc/schemas/tongban'
-import { ClipboardPen, FolderHeart, MessageCircleHeart, Play, Trash2 } from 'lucide-react'
+import type { TongbanChildConversation, TongbanFeedbackRecord } from '@shared/ipc/schemas/tongban'
+import { TONGBAN_AGENT_ID } from '@shared/tongban/agent'
+import { ClipboardPen, FolderHeart, MessageCircleHeart, MessagesSquare, Play, ShieldAlert, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
-import { ChildAvatar, ChildProfileCard } from '@renderer/components/tongban/ChildFocusBar'
+import { ChildAvatar } from '@renderer/components/tongban/ChildFocusBar'
 import { ChildFilterBar, useChildFilter } from '@renderer/components/tongban/ChildPicker'
-import { findChild, TONGBAN_CHILDREN, type TongbanChild } from '@renderer/components/tongban/children'
+import { currentAge, findChild, TONGBAN_CHILDREN, type TongbanChild } from '@renderer/components/tongban/children'
+import { coursesForAge, type TongbanCourse } from '@renderer/components/tongban/courses'
+import { askAboutChild } from '@renderer/components/tongban/pendingChild'
 import { FeedbackDialog } from '@renderer/components/tongban/FeedbackDialog'
 
 const DOMAIN_ORDER = ['语言', '认知', '感统', '运动', '社会情绪']
@@ -96,16 +99,68 @@ function FeedbackTimeline({
   )
 }
 
+type DetailTab = 'overview' | 'growth' | 'feedback' | 'conversations' | 'materials'
+
+function InfoRow({ label, value }: { label: string; value?: string }) {
+  return (
+    <div className="text-sm leading-6">
+      <span className="text-muted-foreground">{label}：</span>
+      <span className="text-foreground">{value || '—'}</span>
+    </div>
+  )
+}
+
+function CourseCard({ course }: { course: TongbanCourse }) {
+  return (
+    <details className="rounded-xl border border-border-subtle bg-background px-3 py-2" data-testid="tongban-course-card">
+      <summary className="flex cursor-pointer flex-wrap items-center gap-2 text-sm">
+        <span className="font-medium text-foreground">{course.title}</span>
+        <span className="text-muted-foreground text-xs">
+          {course.id} · {course.age[0]}–{course.age[1]} 月龄 · {course.minutes} 分钟 · {course.place}
+        </span>
+        {course.domains.map((d) => (
+          <span key={d} className="tb-chip text-[11px]">
+            {d}
+          </span>
+        ))}
+      </summary>
+      <div className="mt-2 space-y-1.5 text-sm leading-6">
+        <InfoRow label="材料" value={course.materials} />
+        <InfoRow label="目标" value={course.goals.join('；')} />
+        <div>
+          <span className="text-muted-foreground">步骤：</span>
+          <ol className="m-0 mt-0.5 pl-5">
+            {course.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </div>
+        <InfoRow label="观察要点" value={course.observe.join('；')} />
+        <InfoRow label="安全提示" value={course.safety.join('；')} />
+        <InfoRow label="降低难度" value={course.easier} />
+        <InfoRow label="提高难度" value={course.harder} />
+      </div>
+    </details>
+  )
+}
+
 function ChildDetail({ child }: { child: TongbanChild }) {
+  const [tab, setTab] = useState<DetailTab>('overview')
   const [records, setRecords] = useState<TongbanFeedbackRecord[]>([])
+  const [conversations, setConversations] = useState<TongbanChildConversation[]>([])
   const [feedbackOpen, setFeedbackOpen] = useState(false)
+  const age = currentAge(child)
 
   const reload = useCallback(() => {
     void ipcApi
       .request('tongban.feedback.list', { childId: child.id })
       .then(setRecords)
       .catch((error) => toast.error(`读取反馈失败：${(error as Error).message}`))
-  }, [child.id])
+    void ipcApi
+      .request('tongban.child.conversations', { childId: child.id, childName: child.name })
+      .then(setConversations)
+      .catch(() => setConversations([]))
+  }, [child.id, child.name])
   useEffect(reload, [reload])
 
   const remove = async (record: TongbanFeedbackRecord) => {
@@ -115,105 +170,244 @@ function ChildDetail({ child }: { child: TongbanChild }) {
   }
 
   const domains = DOMAIN_ORDER.filter((d) => child.domains?.[d]?.length)
+  const courses = useMemo(() => coursesForAge(age.months), [age.months])
+  const latest = records[0]
+  const allergyUnknown = !child.allergy || child.allergy.startsWith('未知')
+
+  const tabs: Array<[DetailTab, string]> = [
+    ['overview', '概览'],
+    ['growth', '成长观察'],
+    ['feedback', `活动反馈（${records.length}）`],
+    ['conversations', `咨询记录（${conversations.length}）`],
+    ['materials', '相关资料']
+  ]
 
   return (
     <div className="flex flex-col gap-4" data-testid="tongban-child-detail">
-      <div className="flex items-start gap-3">
+      {/* 头部：头像 + 基本信息 + 操作 */}
+      <div className="tb-child-card flex items-center gap-4">
+        <ChildAvatar child={child} size={76} ring />
         <div className="min-w-0 flex-1">
-          <ChildProfileCard child={child} />
+          <div className="flex flex-wrap items-baseline gap-x-2.5">
+            <span className="font-semibold text-foreground text-xl">{child.name}</span>
+            <span className="text-foreground">{age.text}</span>
+            <span className="text-muted-foreground text-xs">
+              编号 {child.no} · {child.setting}
+            </span>
+          </div>
+          <div className="mt-1 flex flex-wrap gap-1.5 text-xs">
+            {child.interests.map((interest) => (
+              <span key={interest} className="tb-chip">
+                {interest}
+              </span>
+            ))}
+          </div>
+          <div className="mt-1 text-muted-foreground text-xs">
+            语言环境：{child.languageEnv || '—'} · 年龄基准日 {child.baselineDate}
+          </div>
         </div>
         <div className="flex shrink-0 flex-col gap-1.5">
           <button
             type="button"
             className="tb-chip-btn tb-chip-btn--accent"
+            data-testid="tongban-detail-ask"
+            onClick={() => {
+              askAboutChild(child.id)
+              openRoute('/app/agents')
+            }}>
+            <MessageCircleHeart size={12} className="mr-1" />
+            就 TA 提问
+          </button>
+          <button
+            type="button"
+            className="tb-chip-btn"
             data-testid="tongban-detail-feedback"
             onClick={() => setFeedbackOpen(true)}>
             <ClipboardPen size={12} className="mr-1" />
             记录反馈
           </button>
-          <button
-            type="button"
-            className="tb-chip-btn"
-            onClick={() => openRoute('/app/agents')}
-            title="回到师幼互动，在欢迎页选中 TA 写需求">
-            <MessageCircleHeart size={12} className="mr-1" />
-            去咨询
-          </button>
         </div>
       </div>
 
-      <section className="tb-panel">
-        <h3 className="m-0 mb-2 font-medium text-foreground text-sm">活动反馈记录（{records.length}）</h3>
-        <FeedbackTimeline records={records} onDelete={(r) => void remove(r)} />
-      </section>
+      {/* 标签页 */}
+      <div className="flex flex-wrap gap-1 border-border-subtle border-b" role="tablist">
+        {tabs.map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            data-testid={`tongban-tab-${id}`}
+            onClick={() => setTab(id)}
+            className={`-mb-px border-b-2 px-3 py-1.5 text-sm transition-colors ${tab === id ? 'border-primary font-medium text-foreground' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
+            {label}
+          </button>
+        ))}
+      </div>
 
-      <section className="tb-panel">
-        <h3 className="m-0 mb-2 font-medium text-foreground text-sm">五大领域观察</h3>
-        <p className="m-0 mb-2 text-muted-foreground text-xs">情境化的模拟观察，不是能力分数或诊断。</p>
-        <div className="flex flex-col gap-2.5">
-          {domains.map((domain) => (
-            <div key={domain} className="flex gap-3">
-              <div className="w-16 shrink-0 font-medium text-primary text-sm">{domain}</div>
-              <ul className="m-0 flex flex-1 list-none flex-col gap-1 p-0">
-                {child.domains[domain].map((item) => (
-                  <li key={item.aspect + item.observation} className="text-sm leading-6">
-                    <span className="text-muted-foreground">{item.aspect}：</span>
-                    <span className="text-foreground">{item.observation}</span>
-                    {item.status && <div className={`text-xs ${statusTone(item.status)}`}>{item.status}</div>}
-                    {item.support && <div className="text-muted-foreground text-xs">支持条件：{item.support}</div>}
+      {tab === 'overview' && (
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <section className="tb-panel md:col-span-2">
+            <h3 className="m-0 mb-1.5 flex items-center gap-1.5 font-medium text-foreground text-sm">
+              <ShieldAlert size={14} className="text-[var(--tb-apricot-400)]" />
+              照护提醒
+            </h3>
+            <InfoRow label="过敏信息" value={child.allergy} />
+            <InfoRow label="活动限制" value={child.restrictions} />
+            <InfoRow label="其他照护" value={child.otherCare} />
+            {allergyUnknown && (
+              <div className="mt-1 text-[#8a4b12] text-xs">过敏信息未知：用食物、颜料、植物等材料前，请先向照护者确认。</div>
+            )}
+          </section>
+          <section className="tb-panel">
+            <h3 className="m-0 mb-1.5 font-medium text-foreground text-sm">支持方向（待老师确认）</h3>
+            {child.goals.length ? (
+              <ul className="m-0 pl-5 text-sm leading-6">
+                {child.goals.map((goal) => (
+                  <li key={goal}>{goal}</li>
+                ))}
+              </ul>
+            ) : (
+              <div className="text-muted-foreground text-sm">—</div>
+            )}
+          </section>
+          <section className="tb-panel">
+            <h3 className="m-0 mb-1.5 font-medium text-foreground text-sm">最近状态</h3>
+            <div className="text-sm leading-6">{child.latestStatus || '—'}</div>
+            <div className="text-muted-foreground text-xs">记录于 {child.latestStatusAt || '—'}</div>
+            {latest && (
+              <button
+                type="button"
+                onClick={() => setTab('feedback')}
+                className="mt-2 block w-full rounded-lg bg-muted/60 px-2.5 py-1.5 text-left text-xs leading-5 hover:bg-muted">
+                最近一次反馈：{formatTime(latest.createdAt)} · {latest.activity || '活动'} ·{' '}
+                {[latest.completion, latest.acceptance, latest.mood].filter(Boolean).join(' / ')}
+              </button>
+            )}
+          </section>
+          <section className="tb-panel md:col-span-2">
+            <h3 className="m-0 mb-1.5 font-medium text-foreground text-sm">怎么和 TA 互动</h3>
+            <InfoRow label="适合的沟通方式" value={child.communication} />
+            <InfoRow label="有效支持方式" value={child.support} />
+            <InfoRow label="参与特点" value={child.engagement} />
+          </section>
+        </div>
+      )}
+
+      {tab === 'growth' && (
+        <>
+          <section className="tb-panel">
+            <h3 className="m-0 mb-1 font-medium text-foreground text-sm">五大领域观察</h3>
+            <p className="m-0 mb-2 text-muted-foreground text-xs">情境化的观察记录，不是能力分数或诊断。</p>
+            <div className="flex flex-col gap-2.5">
+              {domains.map((domain) => (
+                <div key={domain} className="flex gap-3">
+                  <div className="w-16 shrink-0 font-medium text-primary text-sm">{domain}</div>
+                  <ul className="m-0 flex flex-1 list-none flex-col gap-1 p-0">
+                    {child.domains[domain].map((item) => (
+                      <li key={item.aspect + item.observation} className="text-sm leading-6">
+                        <span className="text-muted-foreground">{item.aspect}：</span>
+                        <span className="text-foreground">{item.observation}</span>
+                        {item.status && <div className={`text-xs ${statusTone(item.status)}`}>{item.status}</div>}
+                        {item.support && <div className="text-muted-foreground text-xs">支持条件：{item.support}</div>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </section>
+          {child.notes?.length > 0 && (
+            <section className="tb-panel">
+              <h3 className="m-0 mb-2 font-medium text-foreground text-sm">观察与反馈摘录</h3>
+              <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm leading-6">
+                {child.notes.map((note) => (
+                  <li key={note.date + note.type + note.text.slice(0, 8)}>
+                    <span className="text-muted-foreground">
+                      {note.date} · {note.type}：
+                    </span>
+                    {note.text}
                   </li>
                 ))}
               </ul>
-            </div>
-          ))}
-        </div>
-      </section>
+            </section>
+          )}
+        </>
+      )}
 
-      <section className="tb-panel grid grid-cols-1 gap-2 text-sm leading-6 md:grid-cols-2">
-        <div>
-          <span className="text-muted-foreground">语言环境：</span>
-          {child.languageEnv || '—'}
-        </div>
-        <div>
-          <span className="text-muted-foreground">适合的沟通方式：</span>
-          {child.communication || '—'}
-        </div>
-        <div>
-          <span className="text-muted-foreground">有效支持方式：</span>
-          {child.support || '—'}
-        </div>
-        <div>
-          <span className="text-muted-foreground">参与特点：</span>
-          {child.engagement || '—'}
-        </div>
-        <div>
-          <span className="text-muted-foreground">过敏信息：</span>
-          {child.allergy || '—'}
-        </div>
-        <div>
-          <span className="text-muted-foreground">活动限制：</span>
-          {child.restrictions || '—'}
-        </div>
-        <div className="md:col-span-2">
-          <span className="text-muted-foreground">最近记录的状态（{child.latestStatusAt || '—'}）：</span>
-          {child.latestStatus || '—'}
-        </div>
-      </section>
-
-      {child.notes?.length > 0 && (
+      {tab === 'feedback' && (
         <section className="tb-panel">
-          <h3 className="m-0 mb-2 font-medium text-foreground text-sm">交付资料中的观察摘录</h3>
-          <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm leading-6">
-            {child.notes.map((note) => (
-              <li key={note.date + note.type}>
-                <span className="text-muted-foreground">
-                  {note.date} · {note.type}：
-                </span>
-                {note.text}
-              </li>
-            ))}
-          </ul>
+          <div className="mb-2 flex items-center">
+            <h3 className="m-0 font-medium text-foreground text-sm">活动反馈记录</h3>
+            <button type="button" className="tb-chip-btn ml-auto" onClick={() => setFeedbackOpen(true)}>
+              <ClipboardPen size={12} className="mr-1" />
+              记录反馈
+            </button>
+          </div>
+          <FeedbackTimeline records={records} onDelete={(r) => void remove(r)} />
         </section>
+      )}
+
+      {tab === 'conversations' && (
+        <section className="tb-panel">
+          <h3 className="m-0 mb-2 font-medium text-foreground text-sm">提到 {child.name} 的咨询</h3>
+          {conversations.length === 0 ? (
+            <div className="py-4 text-muted-foreground text-sm">还没有关于 TA 的咨询。点右上角“就 TA 提问”开始。</div>
+          ) : (
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
+              {conversations.map((c) => (
+                <li key={c.sessionId}>
+                  <button
+                    type="button"
+                    data-testid="tongban-child-conversation"
+                    onClick={() => openRoute('/app/agents', { agentId: TONGBAN_AGENT_ID, sessionId: c.sessionId })}
+                    className="w-full rounded-xl border border-border-subtle bg-background px-3 py-2 text-left hover:border-primary">
+                    <div className="flex items-center gap-2 text-sm">
+                      <MessagesSquare size={14} className="shrink-0 text-primary" />
+                      <span className="min-w-0 flex-1 truncate font-medium text-foreground">{c.title}</span>
+                      <span className="shrink-0 text-muted-foreground text-xs">{formatTime(c.lastActivityAt)}</span>
+                    </div>
+                    {c.snippet && <div className="mt-0.5 line-clamp-2 text-muted-foreground text-xs leading-5">{c.snippet}</div>}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
+      {tab === 'materials' && (
+        <>
+          <section className="tb-panel">
+            <h3 className="m-0 mb-1 font-medium text-foreground text-sm">适合 {age.text} 的课程活动</h3>
+            <p className="m-0 mb-2 text-muted-foreground text-xs">来自课程资源库，按当前月龄匹配；点开看步骤和观察要点。</p>
+            {courses.fit.length === 0 && courses.near.length === 0 ? (
+              <div className="py-2 text-muted-foreground text-sm">
+                课程资源库暂时没有这个年龄段的活动卡片（目前覆盖 6–36 月龄），可以直接向育儿助手提问。
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {courses.fit.map((course) => (
+                  <CourseCard key={course.id} course={course} />
+                ))}
+                {courses.near.length > 0 && (
+                  <div className="pt-1 text-muted-foreground text-xs">月龄相近，可适当调整难度：</div>
+                )}
+                {courses.near.map((course) => (
+                  <CourseCard key={course.id} course={course} />
+                ))}
+              </div>
+            )}
+          </section>
+          <section className="tb-panel">
+            <details>
+              <summary className="cursor-pointer font-medium text-foreground text-sm">原始画像资料（资料.txt）</summary>
+              <pre className="mt-2 max-h-[50vh] overflow-auto whitespace-pre-wrap rounded-lg bg-muted/60 p-3 font-sans text-xs leading-5">
+                {child.rawText}
+              </pre>
+            </details>
+          </section>
+        </>
       )}
 
       <FeedbackDialog open={feedbackOpen} child={child} onOpenChange={setFeedbackOpen} onSaved={reload} />
@@ -221,7 +415,7 @@ function ChildDetail({ child }: { child: TongbanChild }) {
   )
 }
 
-/** 童伴“幼儿档案”页：左侧头像列表（搜索/筛选），右侧完整档案与反馈时间线。 */
+/** 童伴“幼儿档案”页：左侧头像列表（搜索/筛选），右侧是选中孩子的资料页（概览/成长观察/活动反馈/咨询记录/相关资料）。 */
 export default function ChildrenPage({ childId, onChildChange }: { childId?: string; onChildChange: (id?: string) => void }) {
   const filter = useChildFilter()
   const selected = useMemo(() => findChild(childId) ?? TONGBAN_CHILDREN[0], [childId])

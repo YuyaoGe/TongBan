@@ -32,6 +32,12 @@ exports.default = async function tongbanBeforePack(context) {
     ...(context.packager.config.files ?? []),
     // 童伴不需要 mise/bun/uv/rg 这些由打包钩子下载的运行时
     '!resources/binaries/**',
+    // 本机开发配置（含 API Key 等隐私信息）绝不能进安装包
+    '!.env',
+    '!.env.*',
+    '!**/.env',
+    '!**/.env.*',
+    '!**/tongban.config.json',
     // 不要把上一次的打包产物打进新包（否则 asar 会翻倍）
     '!dist/**',
     // 不要把上一次的打包产物打进新包（否则 asar 会翻倍）

@@ -23,7 +23,7 @@ tongban/         应用源码（基于 Cherry Studio 改造，AGPL-3.0）
 - **选孩子 + 写需求**：欢迎页可按名字/编号/兴趣搜索、按月龄段筛选；选中孩子后由老师自己写需求（附快捷需求），再发给助手。
 - **当前咨询卡片**：会话顶部显示孩子头像、姓名、当前年龄、编号与场景、兴趣、支持方向、过敏提醒，并可一键“记录反馈 / 查看档案”。
 - **活动反馈**：文字 + 完成度/接受度/情绪 + 照片和视频，按孩子存档；保存时用视觉模型把照片和视频抽帧转成客观文字描述，写入“幼儿档案”知识库并交给助手调整下一次方案。
-- **幼儿档案页**：左侧头像列表（搜索/筛选），右侧完整档案、五大领域观察、反馈时间线（可打开原图原视频）。
+- **幼儿资料页**：每个孩子一页，分「概览 / 成长观察 / 活动反馈 / 咨询记录 / 相关资料」五栏：照护提醒、支持方向、最近状态；五大领域观察与摘录；反馈时间线（可打开原图原视频）；提到 TA 的历史咨询（点开回到对话）；按当前月龄匹配的课程活动和原始画像资料。欢迎页、会话顶部卡片、档案列表里点孩子都能进入，资料页上可“就 TA 提问”。
 - **分层记忆**：完整会话记录 + 可检索的历史，用于“三周前那次观察”这类回溯。
 - **模型可切换**：默认阿里云百炼 `qwen3.8-flash`，可改为其他服务商或本地模型。
 
@@ -31,9 +31,9 @@ tongban/         应用源码（基于 Cherry Studio 改造，AGPL-3.0）
 
 | 平台 | 文件 | 说明 |
 | --- | --- | --- |
-| macOS（Apple 芯片） | `TongBan-0.2.0-mac-arm64.dmg`（约 360 MB） | 拖入“应用程序”即可；未签名，首次打开需右键 → 打开 |
-| Windows（x64） | `TongBan-0.2.0-win-x64-setup.exe`（约 300 MB） | 安装版（可选择安装目录） |
-| Windows（x64） | `TongBan-0.2.0-win-x64-portable.exe`（约 300 MB） | 免安装便携版 |
+| macOS（Apple 芯片） | `TongBan-0.3.0-mac-arm64.dmg`（约 360 MB） | 拖入“应用程序”即可；未签名，首次打开需右键 → 打开 |
+| Windows（x64） | `TongBan-0.3.0-win-x64-setup.exe`（约 300 MB） | 安装版（可选择安装目录） |
+| Windows（x64） | `TongBan-0.3.0-win-x64-portable.exe`（约 300 MB） | 免安装便携版 |
 
 下载地址：GitHub Releases。Linux 暂不提供。
 
@@ -44,18 +44,15 @@ tongban/         应用源码（基于 Cherry Studio 改造，AGPL-3.0）
 3. 创建唯一的“童伴 · 师幼互动助手”和一个空白会话，跳过欢迎引导；
 4. 关闭数据采集、自动更新与所有 Cherry 外部入口。
 
-### API Key
+### API Key（每位用户自己填写）
 
-应用不内置密钥。把百炼 API Key 写入：
+安装包**不含任何 API Key**。首次启动时，童伴会先弹出“欢迎使用童伴”窗口，请用户填写自己的阿里云百炼 API Key（`sk-` 开头，北京地域）：
 
-- macOS：`~/Library/Application Support/童伴/tongban.config.json`
-- Windows：`%APPDATA%\童伴\tongban.config.json`
+- 填写后会先向百炼校验，无效 Key 会直接提示原因；
+- 校验通过后只保存在本机：macOS `~/Library/Application Support/童伴/tongban.config.json`，Windows `%APPDATA%\童伴\tongban.config.json`（仅当前用户可读）；
+- 之后自动导入课程资源库和幼儿档案；以后可在「设置 → 模型服务 → 阿里云百炼」修改。
 
-```json
-{ "dashscopeApiKey": "sk-..." }
-```
-
-未配置时应用仍可启动，但不会自动接好模型。
+打包时 `scripts/packaging/tongban-secret-check.js` 会扫描安装包，发现 `.env`、`tongban.config.json` 或疑似 Key 就中止打包。
 
 ## 从源码构建
 

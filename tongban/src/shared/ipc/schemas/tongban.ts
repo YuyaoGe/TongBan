@@ -47,7 +47,21 @@ const MediaInputSchema = z.object({
   thumb: z.string().max(400 * 1024).optional()
 })
 
+export const TongbanChildConversationSchema = z.object({
+  sessionId: z.string(),
+  title: z.string(),
+  lastActivityAt: z.string(),
+  mentions: z.number(),
+  snippet: z.string()
+})
+export type TongbanChildConversation = z.infer<typeof TongbanChildConversationSchema>
+
 export const tongbanRequestSchemas = {
+  /** 提到某个孩子的历史对话（资料页“咨询记录”） */
+  'tongban.child.conversations': defineRoute({
+    input: z.object({ childId: z.string().min(1), childName: z.string().min(1) }),
+    output: z.array(TongbanChildConversationSchema)
+  }),
   'tongban.feedback.list': defineRoute({
     input: z.object({ childId: z.string().optional() }),
     output: z.array(TongbanFeedbackRecordSchema)
@@ -74,6 +88,16 @@ export const tongbanRequestSchemas = {
   }),
   'tongban.feedback.open_media': defineRoute({
     input: z.object({ path: z.string().min(1) }),
+    output: z.void()
+  }),
+  /** 是否已配置百炼 API Key（没配置时首次启动弹窗提示填写） */
+  'tongban.apikey.status': defineRoute({
+    input: z.object({}).optional(),
+    output: z.object({ configured: z.boolean() })
+  }),
+  /** 校验并保存百炼 API Key（只存本机） */
+  'tongban.apikey.set': defineRoute({
+    input: z.object({ apiKey: z.string().min(1).max(400) }),
     output: z.void()
   })
 }

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { app } from 'electron'
 import path from 'node:path'
@@ -121,6 +122,10 @@ export class TongbanBootstrapService extends BaseService {
    * 种子目录：开发期用 TONGBAN_SEED_DIR 指向项目根 data/kb；安装包内用 Resources/kb。
    */
   private async ensureKnowledgeBases(): Promise<void> {
+    if (!this.hasApiKey()) {
+      logger.info('尚未配置 API Key，知识库导入推迟到用户填写 Key 之后')
+      return
+    }
     const seedDir =
       process.env.TONGBAN_SEED_DIR ?? (app.isPackaged ? path.join(process.resourcesPath, 'kb') : null)
     const existing = knowledgeBaseService.list({ page: 1, limit: 200 } as never).items
@@ -147,6 +152,51 @@ export class TongbanBootstrapService extends BaseService {
       agentService.updateAgent(TONGBAN_AGENT_ID, { knowledgeBaseIds: merged } as never)
       logger.info('已为童伴智能体绑定知识库', { knowledgeBaseIds: merged })
     }
+  }
+
+  /** 百炼服务商上是否已有可用的 Key（来自首次启动弹窗、设置页或 tongban.config.json）。 */
+  hasApiKey(): boolean {
+    try {
+      return providerService.getApiKeys(BAILIAN_PROVIDER_ID).some((entry) => entry.isEnabled && entry.key.trim())
+    } catch {
+      return false
+    }
+  }
+
+  /**
+   * 首次启动弹窗提交的 Key：先向百炼校验，再保存到本机（userData/tongban.config.json，仅当前用户可读）
+   * 并替换服务商上的 Key，最后补做知识库导入。Key 不会写进安装包或代码仓库。
+   */
+  async setApiKey(rawKey: string): Promise<void> {
+    const apiKey = rawKey.trim()
+    if (!/^sk-[\w.\-]{10,}$/.test(apiKey)) throw new Error('格式不对：百炼 API Key 以 sk- 开头')
+    let response: Response
+    try {
+      response = await fetch(`${BAILIAN_BASE_URL}/models`, {
+        headers: { Authorization: `Bearer ${apiKey}` },
+        signal: AbortSignal.timeout(20000)
+      })
+    } catch (error) {
+      throw new Error(`连接百炼失败，请检查网络：${(error as Error).message}`)
+    }
+    if (response.status === 401 || response.status === 403) throw new Error('这个 Key 无效或没有权限，请到百炼控制台确认（北京地域）')
+    if (!response.ok) throw new Error(`百炼返回 ${response.status}，请稍后再试`)
+
+    const file = path.join(application.getPath('app.userdata'), 'tongban.config.json')
+    let config: Record<string, unknown> = {}
+    try {
+      if (fs.existsSync(file)) config = JSON.parse(fs.readFileSync(file, 'utf8'))
+    } catch {
+      config = {}
+    }
+    fs.writeFileSync(file, JSON.stringify({ ...config, dashscopeApiKey: apiKey }, null, 2), { mode: 0o600 })
+
+    this.configureProvider(null)
+    providerService.replaceApiKeys(BAILIAN_PROVIDER_ID, [
+      { id: crypto.randomUUID(), key: apiKey, label: '童伴默认', isEnabled: true }
+    ])
+    logger.info('已保存百炼 API Key')
+    void this.ensureKnowledgeBases().catch((error) => logger.error('童伴知识库初始化失败', error as Error))
   }
 
   private async seedBase(
@@ -203,12 +253,9 @@ export class TongbanBootstrapService extends BaseService {
       if (preferences.get(key) !== false) await preferences.set(key, false as never)
     }
 
+    // 没有 Key 也要把服务商、模型、育儿助手配好；Key 由老师在首次启动的弹窗里填写（见 setApiKey）
     const apiKey = readApiKey()
-    if (!apiKey) {
-      logger.warn('未找到百炼 API Key（TONGBAN_DASHSCOPE_API_KEY 或 tongban.config.json），保留引导页让用户手动配置')
-      return
-    }
-
+    if (!apiKey && !this.hasApiKey()) logger.warn('尚未配置百炼 API Key，等待用户在首次启动弹窗中填写')
     this.configureProvider(apiKey)
     this.ensureModels()
 
@@ -232,7 +279,7 @@ export class TongbanBootstrapService extends BaseService {
     logger.info('童伴初始化完成', { provider: BAILIAN_PROVIDER_ID, defaultModel: chatModel })
   }
 
-  private configureProvider(apiKey: string): void {
+  private configureProvider(apiKey: string | null): void {
     const provider = providerService.getByProviderId(BAILIAN_PROVIDER_ID)
     const baseUrlOk = provider.endpointConfigs?.['openai-chat-completions']?.baseUrl === BAILIAN_BASE_URL
     if (!baseUrlOk || !provider.isEnabled || provider.name !== '阿里云百炼') {
@@ -247,7 +294,7 @@ export class TongbanBootstrapService extends BaseService {
       } as never)
     }
     const keys = providerService.getApiKeys(BAILIAN_PROVIDER_ID)
-    if (!keys.some((entry) => entry.key === apiKey)) {
+    if (apiKey && !keys.some((entry) => entry.key === apiKey)) {
       providerService.addApiKey(BAILIAN_PROVIDER_ID, apiKey, '童伴默认')
     }
     // 童伴：停用 Cherry 自带的 CherryAI 免费/订阅服务商，模型选择器里不再出现

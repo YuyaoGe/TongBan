@@ -10,7 +10,8 @@ directories:
 npmRebuild: false
 
 beforePack: scripts/packaging/tongban-pack.js
-afterPack: null
+# 打包后扫描安装包，发现 .env 或疑似 API Key 就中止
+afterPack: scripts/packaging/tongban-secret-check.js
 afterSign: null
 artifactBuildCompleted: null
 

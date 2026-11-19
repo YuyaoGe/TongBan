@@ -173,6 +173,14 @@ def main() -> None:
     for card in COURSE_CARDS:
         (out_kb_courses / f"{card['id']}_{card['title']}.md").write_text(render_card(card), encoding="utf-8")
 
+    # 界面用的课程卡片（幼儿资料页“相关资料”按月龄匹配展示）
+    ui = ROOT / "tongban/src/renderer/assets/children/courses.json"
+    ui.write_text(json.dumps([{**c, "age": list(c["age"])} for c in COURSE_CARDS], ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # 界面用的课程卡片（幼儿资料页“相关资料”按月龄匹配展示）
+    ui = ROOT / "tongban/src/renderer/assets/children/courses.json"
+    ui.write_text(json.dumps([{**c, "age": list(c["age"])} for c in COURSE_CARDS], ensure_ascii=False, indent=1), encoding="utf-8")
+
     print(f"courses: {len(COURSE_CARDS)}")
 
 

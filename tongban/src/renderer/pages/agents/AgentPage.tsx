@@ -77,6 +77,8 @@ import {
 } from './taskComposerLaunch'
 import type { CreateAgentSessionDefaults } from './types'
 import { useAgentConversationBootstrap } from './useAgentConversationBootstrap'
+import { isWelcomeMounted, onAskChild, peekPendingChild } from '@renderer/components/tongban/pendingChild'
+import { TONGBAN_AGENT_ID } from '@shared/tongban/agent'
 
 const logger = loggerService.withContext('AgentPage')
 const agentsRouteApi = getRouteApi('/app/agents')
@@ -883,6 +885,16 @@ const AgentPage = () => {
     cacheService.setCasual(intentGuardCacheKey, true, TASK_INTENT_GUARD_TTL_MS)
     void runTaskIntent(intentGuardCacheKey)
   }, [currentTabId, isTaskIntent, routeSessionId])
+
+  // 童伴：资料页点“就 TA 提问”时，若当前会话已有内容（欢迎页不可见），新开一个空会话让欢迎页预选该孩子
+  useEffect(() => {
+    const handle = () => {
+      if (!peekPendingChild() || isWelcomeMounted()) return
+      void createAndActivateEmptySession({ agentId: TONGBAN_AGENT_ID })
+    }
+    handle()
+    return onAskChild(handle)
+  }, [createAndActivateEmptySession])
 
   const visibleSessionId = visibleSession?.id
   const feedbackLaunch = feedbackComposerLaunch ?? routeFeedbackComposerLaunch
