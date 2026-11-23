@@ -152,6 +152,28 @@ export type TongbanImportDraft = z.infer<typeof TongbanImportDraftSchema>
 const BuiltinListSchema = z.array(z.object({ id: z.string(), name: z.string() })).max(500)
 const BatchFailedSchema = z.array(z.object({ id: z.string(), error: z.string() }))
 
+/** 长期记忆：日 / 周摘要（资料页“成长记忆”展示用） */
+export const TongbanMemoryEntrySchema = z.object({
+  key: z.string(),
+  label: z.string(),
+  summary: z.string(),
+  /** 引用的原文 / 日摘要在知识库里的标题 */
+  sources: z.array(z.string()),
+  updatedAt: z.string()
+})
+export type TongbanMemoryEntry = z.infer<typeof TongbanMemoryEntrySchema>
+
+export const TongbanMemoryStateSchema = z.object({
+  weeks: z.array(TongbanMemoryEntrySchema),
+  days: z.array(TongbanMemoryEntrySchema),
+  /** 已写入知识库的对话原文段数 */
+  transcripts: z.number().int().nonnegative(),
+  running: z.boolean(),
+  lastRunAt: z.string().nullable(),
+  lastError: z.string().nullable()
+})
+export type TongbanMemoryState = z.infer<typeof TongbanMemoryStateSchema>
+
 export const tongbanRequestSchemas = {
   /** 选择资料文件（文档 + 图片，多选） */
   'tongban.child.pick_files': defineRoute({ input: z.object({}).optional(), output: z.array(z.string()) }),
@@ -218,6 +240,15 @@ export const tongbanRequestSchemas = {
   'tongban.child.conversations': defineRoute({
     input: z.object({ childId: z.string().min(1), childName: z.string().min(1) }),
     output: z.array(TongbanChildConversationSchema)
+  }),
+  'tongban.memory.get': defineRoute({
+    input: z.object({ childId: z.string().min(1), childName: z.string().min(1) }),
+    output: TongbanMemoryStateSchema
+  }),
+  /** 立即整理某个孩子的记忆（只处理有变化的部分） */
+  'tongban.memory.rebuild': defineRoute({
+    input: z.object({ childId: z.string().min(1), childName: z.string().min(1) }),
+    output: TongbanMemoryStateSchema
   }),
   'tongban.feedback.list': defineRoute({
     input: z.object({ childId: z.string().optional() }),

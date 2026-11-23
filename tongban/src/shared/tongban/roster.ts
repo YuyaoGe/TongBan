@@ -1,0 +1,36 @@
+/**
+ * 内置 30 名儿童的编号与名字（主进程用：记忆整理时按名字认出对话里说的是谁）。
+ * 由 scripts/import_children.py 与 renderer/assets/children/children.json 同步生成，不要手改。
+ */
+export const TONGBAN_BUILTIN_ROSTER: ReadonlyArray<{ id: string; name: string }> = [
+  { id: 'child_001', name: '小芽' },
+  { id: 'child_002', name: '小沐' },
+  { id: 'child_003', name: '小满' },
+  { id: 'child_004', name: '小禾' },
+  { id: 'child_005', name: '小舟' },
+  { id: 'child_006', name: '小麦' },
+  { id: 'child_007', name: '小溪' },
+  { id: 'child_008', name: '小橙' },
+  { id: 'child_009', name: '小鹿' },
+  { id: 'child_010', name: '小团' },
+  { id: 'child_011', name: '小雨' },
+  { id: 'child_012', name: '小言' },
+  { id: 'child_013', name: '小墨' },
+  { id: 'child_014', name: '小森' },
+  { id: 'child_015', name: '小星' },
+  { id: 'child_016', name: '小安' },
+  { id: 'child_017', name: '小宁' },
+  { id: 'child_018', name: '小可' },
+  { id: 'child_019', name: '小乐' },
+  { id: 'child_020', name: '小青' },
+  { id: 'child_021', name: '小岚' },
+  { id: 'child_022', name: '小果' },
+  { id: 'child_023', name: '小夏' },
+  { id: 'child_024', name: '小悠' },
+  { id: 'child_025', name: '小朵' },
+  { id: 'child_026', name: '小川' },
+  { id: 'child_027', name: '小晴' },
+  { id: 'child_028', name: '小柏' },
+  { id: 'child_029', name: '小棠' },
+  { id: 'child_030', name: '小林' },
+]

@@ -11,6 +11,7 @@ import { agentSessionService } from '@main/data/services/AgentSessionService'
 import { assistantDataService } from '@main/data/services/AssistantService'
 import { knowledgeBaseService } from '@main/data/services/KnowledgeBaseService'
 import { reindexCustomChildren } from '@main/tongban/childStore'
+import { scheduleMemoryRun, startMemoryScheduler } from '@main/tongban/memory'
 import { modelService } from '@main/data/services/ModelService'
 import { providerRegistryService } from '@main/data/services/ProviderRegistryService'
 import { providerService } from '@main/data/services/ProviderService'
@@ -116,6 +117,8 @@ export class TongbanBootstrapService extends BaseService {
     } catch (error) {
       logger.error('童伴知识库初始化失败', error as Error)
     }
+    // 长期记忆：按孩子把对话与反馈压缩成日 / 周摘要（原文保留，助手两条线都能查）
+    startMemoryScheduler()
   }
 
   /**
@@ -199,7 +202,9 @@ export class TongbanBootstrapService extends BaseService {
       { id: crypto.randomUUID(), key: apiKey, label: '童伴默认', isEnabled: true }
     ])
     logger.info('已保存百炼 API Key')
-    void this.ensureKnowledgeBases().catch((error) => logger.error('童伴知识库初始化失败', error as Error))
+    void this.ensureKnowledgeBases()
+      .catch((error) => logger.error('童伴知识库初始化失败', error as Error))
+      .finally(() => scheduleMemoryRun(5_000))
   }
 
   private async seedBase(

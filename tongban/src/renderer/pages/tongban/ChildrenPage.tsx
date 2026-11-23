@@ -15,6 +15,7 @@ import { ChildImportDialog } from '@renderer/components/tongban/ChildImportDialo
 import { coursesForAge, type TongbanCourse } from '@renderer/components/tongban/courses'
 import { askAboutChild } from '@renderer/components/tongban/pendingChild'
 import { FeedbackDialog } from '@renderer/components/tongban/FeedbackDialog'
+import { MemoryPanel } from '@renderer/components/tongban/MemoryPanel'
 
 const DOMAIN_ORDER = ['语言', '认知', '感统', '运动', '社会情绪']
 
@@ -102,7 +103,7 @@ function FeedbackTimeline({
   )
 }
 
-type DetailTab = 'overview' | 'growth' | 'feedback' | 'conversations' | 'materials'
+type DetailTab = 'overview' | 'growth' | 'memory' | 'feedback' | 'conversations' | 'materials'
 
 function InfoRow({ label, value }: { label: string; value?: string }) {
   return (
@@ -193,6 +194,7 @@ function ChildDetail({ child, onDeleted }: { child: TongbanChild; onDeleted: () 
   const tabs: Array<[DetailTab, string]> = [
     ['overview', '概览'],
     ['growth', '成长观察'],
+    ['memory', '成长记忆'],
     ['feedback', `活动反馈（${records.length}）`],
     ['conversations', `咨询记录（${conversations.length}）`],
     ['materials', '相关资料']
@@ -367,6 +369,8 @@ function ChildDetail({ child, onDeleted }: { child: TongbanChild; onDeleted: () 
           )}
         </>
       )}
+
+      {tab === 'memory' && <MemoryPanel childId={child.id} childName={child.name} />}
 
       {tab === 'feedback' && (
         <section className="tb-panel">

@@ -243,6 +243,15 @@ def main() -> None:
         encoding="utf-8",
     )
     (OUT_ASSETS / "children.json").write_text(json.dumps(ui, ensure_ascii=False, indent=2), encoding="utf-8")
+    # 主进程（记忆整理）用的名册：只要编号和名字
+    roster_rows = "\n".join(f"  {{ id: '{c['id']}', name: '{c['name']}' }}," for c in ui)
+    (ROOT / "tongban/src/shared/tongban/roster.ts").write_text(
+        "/**\n * 内置 30 名儿童的编号与名字（主进程用：记忆整理时按名字认出对话里说的是谁）。\n"
+        " * 由 scripts/import_children.py 与 renderer/assets/children/children.json 同步生成，不要手改。\n */\n"
+        "export const TONGBAN_BUILTIN_ROSTER: ReadonlyArray<{ id: string; name: string }> = [\n"
+        + roster_rows + "\n]\n",
+        encoding="utf-8",
+    )
     print(f"已导入 {len(children)} 名儿童；头像 {sum(1 for _ in avatars.iterdir())} 张")
 
 

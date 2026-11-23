@@ -153,6 +153,11 @@ export function assertFeedbackPath(target: string): string {
   return resolved
 }
 
+/** 反馈在“幼儿档案”知识库里的条目标题（记忆摘要引用原文时用同一个标题）。 */
+export function feedbackKbSource(record: TongbanFeedbackRecord): string {
+  return `观察反馈 ${record.childName} ${formatLocal(record.createdAt)} ${record.activity}`.trim()
+}
+
 function formatLocal(iso: string): string {
   const d = new Date(iso)
   const pad = (n: number) => String(n).padStart(2, '0')
@@ -189,7 +194,7 @@ async function indexIntoKnowledgeBase(record: TongbanFeedbackRecord): Promise<vo
     {
       type: 'note',
       data: {
-        source: `观察反馈 ${record.childName} ${formatLocal(record.createdAt)} ${record.activity}`.trim(),
+        source: feedbackKbSource(record),
         content: feedbackToMarkdown(record)
       }
     }
