@@ -200,3 +200,4 @@
 - 提示词新增“长期记忆：摘要和原文两条线”：问近况 / 趋势 / 排新方案先看周摘要再看日摘要；要原话、具体数字、完整方案，或摘要含糊、与老师说法对不上时查原文并以原文为准；最近一两天可能未整理，直接查原文。
 - 文件：`main/tongban/memory.ts`（新）、`shared/tongban/roster.ts`（内置 30 人编号与名字，`scripts/import_children.py` 同步生成）、IPC `tongban.memory.{get,rebuild}`、资料页新增“成长记忆”栏（`components/tongban/MemoryPanel.tsx`）；删除孩子时一起清掉记忆。
 - 实测（开发配置，4 个孩子有历史记录）：启动后自动整理出 4 份日摘要、4 份周摘要、5 段对话原文，知识库条目均为 completed。问“小夏这段时间整体怎么样”→ 助手先检索“小夏 child_023 记忆摘要”，再读当天对话原文补细节；问“我当时反馈原话、方案 B 怎么做”→ 直接检索反馈并 kb_read 对话原文，回答注明依据（周摘要、日摘要、反馈原文）。
+- v0.6.0 已发布：GitHub Release（TongBan-0.6.0-mac-arm64.dmg / win-x64-setup / win-x64-portable），/Applications/童伴.app 已升级到 0.6.0。
