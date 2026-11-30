@@ -11,7 +11,7 @@
 const { Arch } = require('electron-builder')
 const { rebuild } = require('@electron/rebuild')
 
-const { getNativeModuleFilters } = require('./before-pack')
+const { assertPrebuiltPackages, getNativeModuleFilters } = require('./before-pack')
 
 const platformToElectron = {
   mac: 'darwin',
@@ -40,10 +40,13 @@ exports.default = async function tongbanBeforePack(context) {
     '!**/tongban.config.json',
     // 不要把上一次的打包产物打进新包（否则 asar 会翻倍）
     '!dist/**',
-    // 不要把上一次的打包产物打进新包（否则 asar 会翻倍）
-    '!dist/**',
     ...getNativeModuleFilters(platform, arch)
   ]
+
+  // 目标平台的原生预编译包必须齐全，缺了就停止打包（v0.6.0 Windows 包曾因此启动即报
+  // “Failed to load native binding”）。在 Mac 上打 Windows 包前先运行：
+  //   node scripts/packaging/tongban-fetch-prebuilds.js win32 x64
+  assertPrebuiltPackages(platform, arch)
 
   // 只有在目标平台与当前机器一致时才从源码重编；跨平台打包直接用 better-sqlite3 的官方预编译包
   if (platform !== process.platform) {

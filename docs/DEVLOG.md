@@ -201,3 +201,11 @@
 - 文件：`main/tongban/memory.ts`（新）、`shared/tongban/roster.ts`（内置 30 人编号与名字，`scripts/import_children.py` 同步生成）、IPC `tongban.memory.{get,rebuild}`、资料页新增“成长记忆”栏（`components/tongban/MemoryPanel.tsx`）；删除孩子时一起清掉记忆。
 - 实测（开发配置，4 个孩子有历史记录）：启动后自动整理出 4 份日摘要、4 份周摘要、5 段对话原文，知识库条目均为 completed。问“小夏这段时间整体怎么样”→ 助手先检索“小夏 child_023 记忆摘要”，再读当天对话原文补细节；问“我当时反馈原话、方案 B 怎么做”→ 直接检索反馈并 kb_read 对话原文，回答注明依据（周摘要、日摘要、反馈原文）。
 - v0.6.0 已发布：GitHub Release（TongBan-0.6.0-mac-arm64.dmg / win-x64-setup / win-x64-portable），/Applications/童伴.app 已升级到 0.6.0。
+
+## 2026-11-30 v0.6.1：修复 Windows 启动报错 “Failed to load native binding”
+- 现象：Windows 版（便携版）一启动就弹出主进程错误 “Failed to load native binding”。
+- 原因：安装包在 Mac 上交叉打包。pnpm 的 supportedArchitectures 只装本机系统（os: current），node_modules 里只有 darwin 版的原生预编译包；童伴精简打包钩子又去掉了 Cherry 原本的缺包检查，于是 Windows 包里缺了 7 个包：@firecrawl/anydoc、@img/sharp、@napi-rs/canvas、@napi-rs/system-ocr、@node-rs/xxhash、node-screenshots 的 win32-x64 版和 @aiany/sqlite-vec-windows-x64。之前所有 Windows 包都有这个问题。
+- 修复：新增 `scripts/packaging/tongban-fetch-prebuilds.js win32 x64`，按本机同族包的版本号从 npm 下载 Windows 版解压到 node_modules（不改 lockfile、不重装）；`tongban-pack.js` 恢复 `assertPrebuiltPackages`，目标平台缺原生包时直接让打包失败。
+- 在 Mac 上打 Windows 包前先运行：`node scripts/packaging/tongban-fetch-prebuilds.js win32 x64`（换新机器或重装依赖后需要再跑一次）。
+- `release-history.json` 补上 0.6.0、0.6.1（electron-vite 构建会校验当前版本必须在里面，且每条要有完整的中英标记和 `<!--LANG:END-->`）。
+- 校验：Windows 包 app.asar.unpacked 里 8 个 win32 原生文件齐全；两平台密钥扫描通过。本机无 Windows，未实机启动。
