@@ -209,3 +209,6 @@
 - 在 Mac 上打 Windows 包前先运行：`node scripts/packaging/tongban-fetch-prebuilds.js win32 x64`（换新机器或重装依赖后需要再跑一次）。
 - `release-history.json` 补上 0.6.0、0.6.1（electron-vite 构建会校验当前版本必须在里面，且每条要有完整的中英标记和 `<!--LANG:END-->`）。
 - 校验：Windows 包 app.asar.unpacked 里 8 个 win32 原生文件齐全；两平台密钥扫描通过。本机无 Windows，未实机启动。
+
+## 2026-12-02 演示数据
+- 新增 `data/demo/懒羊羊/`：头像 + 基本信息登记表 + 11 月观察记录 + 家长沟通记录，用于录制“AI 批量导入 → 选文件夹”演示视频。说明见 `data/demo/README.md`。
